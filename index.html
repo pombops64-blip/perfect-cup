@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perfect cup</title>
+<meta name="theme-color" content="#3a2318">
+<meta name="description" content="A step-by-step barista for your daily coffee: recipe, grinder setting and timers for every pour.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#120b08);--ink:light-dark(#24150e,#f4e9de);--mute:light-dark(#6f5a4d,#bba79a);--card:light-dark(#fff,#1f140f);--line:light-dark(#eadfd3,#3a2a20);--soft:light-dark(#f3e9de,#2a1b14);--band:#3a2318;--band2:#2a1910;--crema:#f2d8b3;--acc:#e0542c;--acc2:light-dark(#b8401e,#ff7a50)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;overflow-x:clip;padding-bottom:150px}
+h1,h2,h3,.num{font-family:system-ui,Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px}
+.top{background:var(--band);color:var(--crema);padding:18px 0 20px}
+.date{margin:0;font-size:14px;opacity:.8}
+h1{font-size:36px;line-height:1.05;margin:4px 0 6px;color:#fff}
+.sub{margin:0;font-size:15px;opacity:.85;max-width:34em}
+h2{font-size:19px;margin:24px 0 10px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.btn{flex:1;min-height:46px;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;padding:6px 12px}
+.btn.primary,.primary{background:var(--acc);color:#fff}
+.btn.ghost{background:none;border:1.5px solid var(--line)}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+input[type=text]{width:100%;min-height:48px;margin-top:6px;padding:10px 14px;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.field{display:block;margin-top:14px;font-size:14px;color:var(--mute);font-weight:500}
+/* home */
+.hero{background:var(--band);color:var(--crema);padding:0 0 22px}
+.big{display:block;width:100%;min-height:64px;border-radius:18px;font:700 21px system-ui,Roboto,sans-serif;margin-top:16px;box-shadow:0 6px 18px rgba(224,84,44,.35)}
+.again{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:18px;padding:14px;margin-top:12px;color:var(--crema);text-align:start;width:100%}
+.again svg,.ico{width:46px;height:46px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.again b{display:block;color:#fff;font:600 17px system-ui,Roboto,sans-serif}
+.again span{font-size:14px;opacity:.8}
+.again i{margin-inline-start:auto;font-style:normal;font-size:26px;color:#fff}
+.mini{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mini button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:start;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);min-height:52px}
+.mini small{color:var(--mute);font-size:13px}
+/* wizard */
+.wiz{padding-top:6px}
+.wtop{display:flex;align-items:center;gap:10px;margin-top:12px}
+.wtop .back{min-height:44px;padding:0 12px;border-radius:12px;background:var(--soft);font-weight:600}
+.wtop .count{margin-inline-start:auto;font-size:14px;color:var(--mute)}
+.bar{display:flex;gap:4px;margin:12px 0 4px}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--soft)}
+.bar i.on{background:var(--acc)}
+.q{font-size:30px;line-height:1.1;margin:18px 0 6px}
+.qhelp{margin:0 0 14px;color:var(--mute);font-size:15px}
+.opts{display:grid;gap:10px}
+.opts.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:520px){.opts.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opt{display:flex;align-items:center;gap:12px;text-align:start;padding:14px 16px;min-height:64px;border-radius:16px;background:var(--card);border:2px solid var(--line)}
+.opt b{display:block;font:600 18px system-ui,Roboto,sans-serif}
+.opt span{display:block;font-size:14px;color:var(--mute);line-height:1.35}
+.opt[aria-pressed=true]{border-color:var(--acc);background:var(--soft)}
+.opt .ico{width:40px;height:40px;color:var(--acc2)}
+.tiles .opt{flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 8px}
+.tiles .opt span{font-size:12px}
+/* recipe */
+.rhead{display:flex;gap:12px;align-items:center;margin-top:14px}
+.rhead .ico{width:52px;height:52px;color:var(--acc2)}
+.rhead h2{margin:0;font-size:26px;line-height:1.1}
+.rhead p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.st{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.st label{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.st .num{display:block;font-size:30px;font-weight:700;line-height:1.15}
+.st .num small{font-size:15px;color:var(--mute);font-weight:600}
+.st p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.35}
+.st.wide{grid-column:1/-1}
+.st.grind .num{color:var(--acc2);font-size:34px;font-weight:800}
+.why{margin:0;padding:0;list-style:none}
+.why li{padding:8px 0 8px 22px;position:relative;font-size:15px;border-top:1px solid var(--line)}
+.why li:first-child{border-top:0}
+.why li::before{content:"";position:absolute;left:4px;top:16px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
+details.adj summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--acc2)}
+.adjrow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.adjrow span{flex:1;font-size:15px}
+.adjrow b{min-width:80px;text-align:center;font:700 18px system-ui,Roboto,sans-serif}
+.step{width:44px;height:44px;flex:none;border-radius:50%;background:var(--soft);font-size:22px;font-weight:600;line-height:1}
+select{width:100%;min-height:48px;margin-top:6px;padding:10px 12px;font:16px system-ui,Roboto,sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.startbar{position:fixed;left:0;right:0;bottom:64px;padding:10px 16px;background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+.startbar button{display:block;width:100%;max-width:608px;margin:0 auto;min-height:56px;border-radius:16px;font:700 19px system-ui,Roboto,sans-serif;box-shadow:0 6px 18px rgba(224,84,44,.35)}
+.tabs{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6}
+.tabs button{flex:1;font-weight:600;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current=true]{color:var(--acc2)}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px}
+.item h3{margin:0;font-size:18px}
+.item p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.stars{color:var(--acc);letter-spacing:1px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--ink);margin:6px 4px 0 0}
+.empty{padding:28px 16px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:16px;margin-top:12px}
+.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.summary div{background:var(--soft);border-radius:14px;padding:10px;text-align:center}
+.summary b{display:block;font:700 24px system-ui,Roboto,sans-serif}
+.summary span{font-size:12px;color:var(--mute)}
+/* brew overlay */
+.brew{position:fixed;inset:0;background:var(--band2);color:var(--crema);z-index:20;overflow-y:auto}
+.brew .wrap{min-height:100%;display:flex;flex-direction:column;padding-top:14px;padding-bottom:20px}
+.bt-top{display:flex;align-items:center;gap:10px;font-size:14px}
+.bt-top .x{margin-left:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);font-size:22px;color:#fff;flex:none}
+.prog{display:flex;gap:4px;margin:10px 0 6px}
+.prog i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.15)}
+.prog i.done{background:var(--crema)}.prog i.now{background:var(--acc)}
+.ringbox{position:relative;width:min(70vw,280px);aspect-ratio:1;margin:8px auto 4px}
+.ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:12}
+.ringbox .bg{stroke:rgba(255,255,255,.12)}
+.ringbox .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .15s linear}
+.digits{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.digits .num{font-size:clamp(52px,18vw,76px);font-weight:700;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.digits span{font-size:14px;opacity:.75;margin-top:6px}
+.bt-title{font-size:30px;line-height:1.1;margin:8px 0 6px;color:#fff;text-align:center}
+.bt-text{margin:0 auto;font-size:17px;max-width:30em;text-align:center;opacity:.92}
+.pour{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:14px auto 0;padding:10px 18px;border-radius:14px;background:rgba(255,255,255,.08)}
+.pour b{font:700 26px system-ui,Roboto,sans-serif;color:#fff}
+.pour span{opacity:.8;font-size:15px}
+.nextup{text-align:center;font-size:14px;opacity:.7;margin:14px 0 0}
+.ctrl{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:20px}
+.ctrl .side{flex:1;min-height:52px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.ctrl .side:disabled{opacity:.35}
+.ctrl .main{flex:1.6;min-height:64px;border-radius:18px;background:var(--acc);color:#fff;font:700 20px system-ui,Roboto,sans-serif}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.1);padding:10px;border-radius:14px;margin-top:10px}
+.confirm span{flex:1 1 100%;color:#fff;font-weight:600}
+.confirm button{flex:1;min-height:44px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.confirm button.end{background:var(--acc)}
+.fin .q{color:#fff;text-align:center;margin-top:26px}
+.fin .qhelp{text-align:center;color:var(--crema);opacity:.8}
+.fin .opt{background:rgba(255,255,255,.07);border-color:transparent;color:var(--crema)}
+.fin .opt b{color:#fff}.fin .opt span{color:var(--crema);opacity:.8}
+.rate{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.rate button{font-size:44px;width:56px;height:56px;color:rgba(255,255,255,.25);line-height:1}
+.rate button.on{color:var(--acc)}
+.fix{background:rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;margin-top:12px}
+.fix h3{margin:0 0 4px;color:#fff;font-size:20px}
+.fix p{margin:6px 0 0;font-size:15px}
+.fix .chg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fix .chg span{background:var(--crema);color:var(--band);border-radius:10px;padding:6px 10px;font-weight:600;font-size:15px}
+.fin .btns .btn{background:rgba(255,255,255,.12);color:#fff}
+.fin .btns .btn.primary{background:var(--acc)}
+#bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--acc2)}
+textarea{width:100%;margin-top:8px;padding:10px;font:13px/1.4 ui-monospace,monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="date" id="today">Good morning</p>
+    <h1>Perfect cup</h1>
+    <p class="sub" id="subline">Your barista. Answer a few quick questions and I'll build the recipe and time every pour.</p>
+  </div>
+</header>
+
+<main id="v-brew"></main>
+
+<section class="wrap" id="v-saved" hidden>
+  <h2>Saved recipes</h2>
+  <p class="note" id="savedNote"></p>
+  <div class="list" id="favs"></div>
+</section>
+
+<section class="wrap" id="v-log" hidden>
+  <h2>Brew log</h2>
+  <p class="note" id="logNote"></p>
+  <div id="logSum"></div>
+  <div class="list" id="log"></div>
+  <details class="card" id="bk"><summary>Back up or move your data</summary>
+    <p class="note">This text holds your grinder, tweaks, favourites and log. Copy it somewhere safe, like a note. To restore, paste it here and tap Restore.</p>
+    <textarea id="bkText" rows="5" spellcheck="false" aria-label="Backup text"></textarea>
+    <div class="btns"><button class="btn" data-bk="copy">Copy my data</button><button class="btn" data-bk="restore">Restore</button></div>
+    <p class="note" id="bkNote"></p>
+  </details>
+</section>
+
+<div class="startbar" id="startbar" hidden><button class="primary" id="start">Start brewing</button></div>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="brew" aria-current="true"><svg viewBox="0 0 24 24"><path d="M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3c0 2 2 2 2 4M13 3c0 2 2 2 2 4"/></svg>Brew</button>
+  <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved</button>
+  <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Log</button>
+</nav>
+
+<div class="brew" id="brew" hidden><div class="wrap" id="brewIn"></div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const r1 = x => Math.round(x * 10) / 10;
+const nice = x => Math.abs(x - Math.round(x)) < 0.2 ? Math.round(x) : r1(x);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const ICON = {
+  v60: '<path d="M9 12h30L28 28H20Z"/><path d="M14 34h20v3a5 5 0 0 1-5 5H19a5 5 0 0 1-5-5z"/><path d="M24 28v6"/>',
+  chemex: '<path d="M15 5h18l-7 17 8 20H14l8-20z"/><rect x="19" y="19" width="10" height="6" rx="2"/>',
+  aero: '<rect x="16" y="14" width="16" height="26" rx="2"/><path d="M19 14V7h10v7"/><path d="M16 4h16"/><path d="M13 40h22"/>',
+  french: '<rect x="12" y="12" width="21" height="29" rx="2"/><path d="M33 18h4v14h-4"/><path d="M22.5 4v14"/><path d="M17 4h11"/><path d="M14 18h17"/>',
+  moka: '<path d="M16 23l-3 18h22l-3-18z"/><path d="M17 23l2-14h10l2 14"/><path d="M14 23h20"/><path d="M31 12h5l-2 8"/><path d="M22 5h4"/>',
+  espresso: '<path d="M10 20h24v8a10 10 0 0 1-10 10h-4A10 10 0 0 1 10 28z"/><path d="M34 23h3a4 4 0 0 1 0 8h-4"/><path d="M8 43h30"/><path d="M18 7c0 3 3 3 3 7M25 7c0 3 3 3 3 7"/>',
+  cold: '<path d="M14 10h20v28a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z"/><path d="M12 10h24"/><rect x="18" y="18" width="7" height="7" rx="1.5" transform="rotate(-12 21.5 21.5)"/><rect x="24" y="27" width="6" height="6" rx="1.5"/>',
+  bean: '<ellipse cx="24" cy="24" rx="12" ry="17" transform="rotate(30 24 24)"/><path d="M17 12c6 6 8 18 14 24"/>',
+  grinder: '<path d="M14 18h20v20a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z"/><path d="M16 18l3-8h10l3 8"/><path d="M24 10V5h12"/><circle cx="37" cy="5" r="2"/>'
+};
+const svg = k => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true">${ICON[k]}</svg>`;
+
+/* Recipe knowledge. Sources: SCA brewing range 90-96 °C and golden cup ratio; James Hoffmann's V60, AeroPress and French press
+   techniques; Tetsu Kasuya's 4:6 method; Perfect Daily Grind and Clive Coffee on roast level; Roaster's Pack on natural process;
+   Partners Coffee troubleshooting guide. */
+const M = {
+  v60:      {name:'V60',          sub:'Kasuya 4:6 pour over', ratio:15,   sd:0,    temps:[96,93,90], grind:6,   sizes:[[250,'1 cup'],[300,'Big mug'],[500,'2 cups']], pourover:true},
+  chemex:   {name:'Chemex',       sub:'Clean, bright pour over', ratio:16, sd:1,   temps:[96,94,91], grind:7,   sizes:[[500,'2 cups'],[750,'3 cups'],[1000,'4 cups']], pourover:true},
+  aero:     {name:'AeroPress',    sub:'Hoffmann method', ratio:16,        sd:2,    temps:[98,92,87], grind:4.5, sizes:[[200,'1 cup'],[240,'Full press']]},
+  french:   {name:'French press', sub:'Hoffmann method', ratio:16.7,      sd:1.5,  temps:[99,96,92], grind:7.5, sizes:[[350,'1 mug'],[500,'2 cups'],[1000,'Big press']]},
+  moka:     {name:'Moka pot',     sub:'Strong stovetop coffee', ratio:9.5, sd:1,   temps:[90,90,90], grind:2.5, sizes:[[150,'3-cup pot'],[300,'6-cup pot']], noFlavour:true},
+  espresso: {name:'Espresso',     sub:'Dialled by roast', ratio:2,        sd:0.25, temps:[95,93,90], grind:1,   sizes:[[18,'Double basket'],[20,'Big basket']], espresso:true, noFlavour:true},
+  cold:     {name:'Cold brew',    sub:'Smooth concentrate', ratio:8,      sd:2,    temps:[20,20,20], grind:9.5, sizes:[[500,'Small jar'],[1000,'Big jar']], cold:true, noFlavour:true}
+};
+const ORDER = ['v60','chemex','aero','french','moka','espresso','cold'];
+const ROASTS = [['light','Light','Tan and dry. Fruity and bright.'],['medium','Medium','Brown, no oil. Sweet and balanced.'],['dark','Dark','Very dark, often oily. Chocolate and roasty.']];
+const PROCS = [['washed','Washed','Clean and crisp. The most common.'],['natural','Natural','Fruity, jammy, winey.'],['honey','Honey','Sweet, between the two.'],['unsure','Not sure','The bag doesn\u2019t say.']];
+const FLAVS = [['sweet','Sweeter and rounder','Less acidity, more caramel.'],['balanced','Balanced','A bit of everything.'],['bright','Brighter and fruitier','More acidity and sparkle.']];
+const STRS = [['mild','Lighter','Clean and tea-like.'],['balanced','Medium','The classic cup.'],['strong','Fuller','More body and punch.']];
+const GR = [[1.5,'Extra fine','Like powdered sugar'],[3,'Fine','A little finer than table salt'],[4.5,'Medium-fine','Like table salt'],[6,'Medium','Like beach sand'],[7.5,'Medium-coarse','Like coarse sand'],[9,'Coarse','Like flaky sea salt'],[11,'Extra coarse','Like cracked pepper']];
+const grindInfo = g => { const i = GR.findIndex(x => g <= x[0]); return {i, name:GR[i][1], desc:GR[i][2]}; };
+
+// Click ranges per method from zero (burrs touching). Sources: 1Zpresso grind chart; Honest Coffee Guide per-grinder charts; Baratza via Clive Coffee.
+const GRINDERS = {
+  q:      {name:'1Zpresso Q2 (also Q, Q Air)', short:'Q2', fmt:'rot', cpr:30, cpn:3, noEsp:true, how:'Internal dial: 30 clicks a turn, about 25 µm each. Written turns.number.click, counted from zero, where the burrs just touch.',
+           r:{espresso:[16,33], moka:[32,58], aero:[29,84], v60:[36,61], chemex:[37,82], french:[61,114], cold:[71,120]}},
+  zp6:    {name:'1Zpresso ZP6 Special', short:'ZP6', fmt:'num', cpn:10, noEsp:true, how:'Outer dial: 10 clicks per number, about 22 µm each. Written number.click from zero.',
+           r:{moka:[14,46], aero:[20,80], v60:[18,51], chemex:[19,76], french:[50,90], cold:[63,90]}},
+  jxpro:  {name:'1Zpresso JX-Pro', short:'JX-Pro', fmt:'rot', cpr:40, cpn:4, how:'Top dial: 40 clicks a turn, about 12.5 µm each. Written turns.number.click from zero.',
+           r:{espresso:[40,83], moka:[79,144], aero:[70,200], v60:[88,153], chemex:[90,200], french:[151,200], cold:[175,200]}},
+  c40:    {name:'Comandante C40 MK4', short:'C40', fmt:'clicks', how:'Clicks counted from zero, about 30 µm each.',
+           r:{espresso:[7,13], moka:[14,24], aero:[12,35], v60:[15,25], chemex:[16,34], french:[26,40], cold:[30,40]}},
+  c3:     {name:'Timemore C3', short:'C3', fmt:'clicks', how:'Clicks counted from zero. Timemore advises staying above 6 clicks.',
+           r:{espresso:[6,10], moka:[10,17], aero:[9,25], v60:[11,18], chemex:[11,24], french:[19,25], cold:[22,25]}},
+  encore: {name:'Baratza Encore', short:'Encore', fmt:'dial', how:'Numbered dial from 0 (finest) to 40 (coarsest).',
+           r:{espresso:[6,10], moka:[8,12], aero:[10,14], v60:[13,17], chemex:[18,22], french:[26,30], cold:[30,36]}, est:{moka:1, cold:1}},
+  generic:{name:'Other grinder', short:'', fmt:'none', how:'Go by the description.'}
+};
+const GORDER = ['q','zp6','jxpro','c40','c3','encore','generic'];
+const GFRAC = {espresso:.5, moka:.5, aero:.35, v60:.6, chemex:.6, french:.4, cold:.7};
+function fmtClicks(G, c) {
+  if (G.fmt === 'rot') return Math.floor(c / G.cpr) + '.' + Math.floor((c % G.cpr) / G.cpn) + '.' + (c % G.cpn);
+  if (G.fmt === 'num') return Math.floor(c / G.cpn) + '.' + (c % G.cpn);
+  return String(c);
+}
+function grindSetting(key, model, off) {
+  const G = GRINDERS[model] || GRINDERS.generic, rg = G.r && G.r[key];
+  if (!rg) return {G, none:true, noEsp: key === 'espresso' && !!G.noEsp};
+  const [lo, hi] = rg, step = Math.max(1, (hi - lo) / 8);
+  const c = Math.round(clamp(lo + GFRAC[key] * (hi - lo) + off / 0.75 * step, Math.max(0, lo - 2 * step), hi + 2 * step));
+  const unit = G.fmt === 'clicks' ? ' clicks' : '';
+  return {G, c, lo, hi, text:fmtClicks(G, c) + unit, range:fmtClicks(G, lo) + ' to ' + fmtClicks(G, hi) + unit,
+    total: G.fmt === 'rot' || G.fmt === 'num' ? c + ' clicks from zero' : '', est: !!(G.est && G.est[key]), noEsp: key === 'espresso' && !!G.noEsp};
+}
+
+const ZERO = () => ({dose:0, water:0, temp:0, grind:0});
+const defaults = () => ({method:'v60', roast:'medium', process:'washed', model:'q', size:0, flavour:'balanced', strength:'balanced', beans:'', tune:{}, grinder:{}, view:'brew', screen:'home', q:0, last:null});
+let S = defaults();
+const tuneOf = (s, k) => Object.assign(ZERO(), (s.tune || {})[k] || {});
+
+function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+function recipe(s = S) {
+  const key = M[s.method] ? s.method : 'v60', m = M[key], ri = Math.max(0, ROASTS.findIndex(x => x[0] === s.roast));
+  const t = tuneOf(s, key), nat = s.process === 'natural' || s.process === 'honey';
+  let ratio = m.espresso ? (s.roast === 'dark' ? 1.5 : 2) : m.ratio;
+  ratio += s.strength === 'mild' ? m.sd : s.strength === 'strong' ? -m.sd : 0;
+  const size = m.sizes[Math.min(s.size || 0, m.sizes.length - 1)][0];
+  let dose, water;
+  if (m.espresso) { dose = size + t.dose; water = Math.round(dose * ratio + t.water); }
+  else { water = Math.max(50, size + t.water); dose = Math.max(5, Math.round(water / ratio * 2) / 2 + t.dose); }
+  let temp = m.temps[ri];
+  if (!m.cold && key !== 'moka') {
+    if (nat && !m.espresso) temp -= 2;
+    if (!m.noFlavour && !m.espresso && key !== 'v60') temp += s.flavour === 'sweet' ? 1 : s.flavour === 'bright' ? -1 : 0;
+    temp = Math.min(100, temp + t.temp);
+  }
+  const off = (s.roast === 'light' ? -0.5 : s.roast === 'dark' ? 0.5 : 0) + (nat && !m.espresso ? 0.4 : 0) + t.grind;
+  const grind = clamp(m.grind + off, 1, 10);
+  const bloom = s.roast === 'light' ? 45 : s.roast === 'dark' ? 30 : 40;
+  const shot = s.roast === 'light' ? 29 : s.roast === 'dark' ? 23 : 28;
+  const steepH = s.roast === 'light' ? 18 : s.roast === 'dark' ? 12 : 15;
+  return {key, m, water, dose, temp, grind, ratio:water / dose, bloom, shot, steepH, nat, t,
+    model:s.model || 'generic', set:grindSetting(key, s.model || 'generic', off), s};
+}
+
+function tempTip(t, key) {
+  if (key === 'cold') return 'Cold or room-temperature filtered water';
+  if (key === 'espresso') return 'Set the machine to ' + t + ' °C and let it warm up fully';
+  if (key === 'moka') return 'Fill with water just off the boil so the coffee doesn\u2019t cook on the stove';
+  if (t >= 98) return 'Pour right off the boil';
+  if (t >= 95) return 'Boil, then wait about 30 seconds';
+  if (t >= 92) return 'Boil, then wait about 1 minute';
+  if (t >= 88) return 'Boil, then wait about 2 minutes';
+  return 'Boil, then wait about 3 minutes';
+}
+
+function why(r) {
+  const s = r.s, out = [], key = r.key;
+  if (key === 'v60') out.push(`Tetsu Kasuya's 4:6 method: the first 40% of the water sets sweet versus bright, the last 60% sets the strength. You picked ${FLAVS.find(x => x[0] === s.flavour)[1].toLowerCase()} and ${STRS.find(x => x[0] === s.strength)[1].toLowerCase()}.`);
+  if (key === 'aero') out.push('James Hoffmann\u2019s AeroPress: one pour, a 2 minute steep, a swirl, then a slow press. Simple and very repeatable.');
+  if (key === 'french') out.push('James Hoffmann\u2019s French press: skim the crust and wait 5 minutes before pouring. It gives a much cleaner cup with no sludge.');
+  if (key === 'espresso') out.push(s.roast === 'dark' ? 'Dark roasts extract easily, so a shorter 1:1.5 shot at 90 °C keeps bitterness down.' : s.roast === 'light' ? 'Light roasts need a longer 1:2 shot and hotter water to taste sweet, not sour.' : 'A 1:2 shot in about 28 seconds is the classic starting point.');
+  if (key === 'cold') out.push(`Cold water extracts slowly, so it needs a long steep. ${s.roast === 'dark' ? 'Dark roasts are ready sooner, about 12 hours.' : s.roast === 'light' ? 'Light roasts need longer, about 18 hours.' : 'Medium roasts are good at about 15 hours.'}`);
+  if (!r.m.cold && key !== 'moka' && key !== 'espresso') {
+    if (s.roast === 'light') out.push(`Light roast: dense beans that are hard to extract, so hotter water (${r.temp} °C), a finer grind${r.m.pourover && key !== 'v60' ? ' and a longer 45 second bloom' : ''}.`);
+    if (s.roast === 'dark') out.push(`Dark roast: extracts fast and turns bitter easily, so cooler water (${r.temp} °C), a coarser grind${r.m.pourover && key !== 'v60' ? ' and a shorter 30 second bloom' : ''}.`);
+  }
+  if (r.nat && !r.m.cold && key !== 'moka' && key !== 'espresso') out.push('Natural and honey coffees are fruity and extract easily, so the water is 2 °C cooler, the grind a touch coarser and the pours gentler.');
+  if (!r.m.noFlavour && key !== 'v60' && key !== 'espresso' && s.flavour !== 'balanced') out.push(s.flavour === 'bright' ? 'Brighter: 1 °C cooler water keeps more of the fruity acidity.' : 'Sweeter: 1 °C hotter water pulls out more caramel sweetness.');
+  out.push('Use filtered water. Very hard or very soft water makes even great beans taste flat or sour.');
+  return out;
+}
+
+function steps(r) {
+  const {key, dose:D, water:W, temp:T} = r, g = Math.round, gi = grindInfo(r.grind), s = r.s;
+  const setTxt = r.set && !r.set.none ? ` Set your ${r.set.G.short || 'grinder'} to ${r.set.text}.` : '';
+  const ground = `Grind it ${gi.name.toLowerCase()}, ${gi.desc.toLowerCase()}.${setTxt}`;
+  const P = (title, text) => ({kind:'prep', title, text});
+  const Tm = (secs, title, text, to) => ({kind:'timer', secs, title, text, to});
+  const Wt = (secs, title, text, to) => ({kind:'watch', secs, title, text, to});
+  const heat = P(`Heat water to ${T} °C`, tempTip(T, key) + '.');
+  const gentle = r.nat ? 'Pour gently in small circles.' : 'Pour in steady circles from the center outwards.';
+  switch (key) {
+    case 'v60': {
+      const first = W * .4, a = s.flavour === 'sweet' ? first / 3 : s.flavour === 'bright' ? first * 2 / 3 : first / 2;
+      const n = s.strength === 'mild' ? 1 : s.strength === 'strong' ? 3 : 2;
+      const pours = [a, first - a]; for (let i = 0; i < n; i++) pours.push(W * .6 / n);
+      let acc = 0; const out = [heat,
+        P('Rinse the filter', 'Wet the paper with hot water to remove the paper taste and warm the V60. Pour that water away.'),
+        P(`Add ${D} g of coffee`, ground + ' Level the bed and tare the scale to zero.')];
+      pours.forEach((p, i) => {
+        acc += p; const to = i === pours.length - 1 ? W : g(acc);
+        const txt = i === 0 ? `Pour ${g(p)} g so every ground is wet. This is the bloom. ${r.nat ? '' : 'Give it a gentle swirl.'}`
+          : i === 1 ? `${gentle} These first two pours decide sweet versus bright.`
+          : `${gentle} These last pours decide the strength.`;
+        out.push(Tm(45, i === 0 ? 'Pour 1, the bloom' : `Pour ${i + 1}`, txt.trim(), to));
+      });
+      out.push(Tm(Math.max(20, 210 - pours.length * 45), 'Drawdown', 'Let it drain. Lift the dripper off at about 3:30, even if a little water is left.'));
+      return out; }
+    case 'chemex': { const b = g(D * 2); return [heat,
+      P('Rinse the filter', 'Open the filter with the thick side (three layers) facing the spout. Rinse it well with hot water and pour that water out.'),
+      P(`Add ${D} g of coffee`, ground + ' Level the bed and tare the scale to zero.'),
+      Tm(r.bloom, 'Bloom', `Pour ${b} g so all the grounds are wet${r.nat ? '' : ', then swirl gently'}. Let it puff up and release gas.`, b),
+      Tm(45, 'First pour', gentle + ' Keep the water about halfway up.', g(W * .6)),
+      Tm(45, 'Second pour', gentle + ' Stop at the total.', W),
+      Tm(Math.max(60, 255 - r.bloom - 90), 'Drawdown', 'Let it drain. It should finish around 4:00 to 4:30. Lift the filter out and swirl before serving.')]; }
+    case 'aero': return [heat,
+      P('Set up the AeroPress', 'Paper in the cap, standard position on your mug. No need to rinse.'),
+      P(`Add ${D} g of coffee`, ground + ' Tare the scale to zero.'),
+      Tm(10, 'Pour all the water', 'Pour it all in quickly, wetting all the coffee.', W),
+      Tm(110, 'Steep', 'Put the plunger in about 1 cm to stop it dripping, then leave it.'),
+      Tm(30, 'Swirl and settle', 'Hold the brewer and plunger together, swirl gently, then let it settle.'),
+      Tm(30, 'Press', 'Press gently all the way down. It should take about 30 seconds.')];
+    case 'french': return [heat,
+      P(`Add ${D} g of coffee`, ground + ' Put the press on the scale and tare to zero.'),
+      Tm(10, 'Pour all the water', 'Pour it all in, making sure every ground gets wet.', W),
+      Tm(230, 'Steep', 'Leave it alone. No lid needed yet.'),
+      Tm(30, 'Break the crust and skim', 'Stir the top with a spoon, then scoop off the foam and floating bits with two spoons.'),
+      Tm(300, 'Let it settle', 'Wait at least 5 minutes so the fine grounds sink. You can wait up to 8.'),
+      P('Plunge to the surface and pour', 'Lower the plunger just to the surface, not to the bottom, then pour slowly.')];
+    case 'moka': return [heat,
+      P('Fill the base', `Pour hot water into the base up to just below the safety valve, about ${W} ml.`),
+      P(`Fill the basket with ${D} g`, ground + ' Level it with a finger. Don\u2019t press it down.'),
+      P('Assemble', 'Screw the top on, holding the hot base with a towel. Leave the lid open.'),
+      Wt(0, 'Heat on medium', 'Coffee starts to rise after 2 to 4 minutes. Tap the button when it starts to flow.'),
+      Wt(45, 'Let it flow', 'Turn the heat down low. When it turns pale and starts to gurgle, take it off.'),
+      P('Cool the base', 'Run the bottom under cold water to stop it brewing, then pour.')];
+    case 'espresso': return [heat,
+      P('Flush and warm up', 'Run a little water through the group head and warm your cup.'),
+      P(`Dose ${D} g`, ground + ' Spread it evenly, then tamp level and firm.'),
+      Wt(r.shot, 'Pull the shot', `Start the shot and the timer together. Stop at ${W} g in the cup, around ${r.shot - 3} to ${r.shot + 2} seconds.`, W),
+      P('Taste it', 'Next you\u2019ll tell me how it tasted and I\u2019ll suggest a fix.')];
+    case 'cold': { const ready = new Date(Date.now() + r.steepH * 3600e3).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}); return [
+      P(`Add ${D} g of coffee`, ground + ' Use a jar or pitcher.'),
+      Tm(30, 'Pour the water', `Pour ${W} ml of cold or room-temperature filtered water.`, W),
+      Tm(30, 'Stir', 'Stir until all the grounds are wet and there are no dry clumps.'),
+      P(`Steep about ${r.steepH} hours`, `Cover it and put it in the fridge. It will be ready around ${ready}.`),
+      P('Strain and dilute', 'Strain through a paper filter. Mix 1 part concentrate with 1 part water or milk. It keeps a week in the fridge.')]; }
+  }
+  return [];
+}
+const brewSecs = st => st.reduce((a, s) => a + (s.secs || 0), 0);
+function timeLabel(r) {
+  if (r.key === 'cold') return r.steepH + ' h';
+  if (r.key === 'moka') return 'about 5 min';
+  return fmt(brewSecs(steps(r)));
+}
+
+/* ---------- storage ---------- */
+const store = {mode:'local', favs:lsGet('pc.favs', []), log:lsGet('pc.log', []), favCol:null, logCol:null, setDoc:null, note:''};
+let setTimer = 0, lastSet = '';
+function saveSetup() { lsSet('pc.setup', S); queueSettings(); }
+function queueSettings() {
+  if (!store.setDoc) return;
+  const g = JSON.stringify({grinder:S.grinder || {}, model:S.model || 'generic', tune:S.tune || {}});
+  if (g === lastSet) return;
+  clearTimeout(setTimer);
+  setTimer = setTimeout(() => { lastSet = g; store.setDoc.set(JSON.parse(g)).catch(() => {}); }, 1200);
+}
+async function addItem(kind, obj) {
+  obj.id = obj.id || uid();
+  const col = kind === 'fav' ? store.favCol : store.logCol;
+  if (col) {
+    try { await col.doc(obj.id).set(obj); return true; }
+    catch (e) { flash(e && e.code === 'quota_exceeded' ? 'Storage is full. Delete a few old entries.' : 'Couldn\u2019t save that. Try again.'); return false; }
+  }
+  const arr = kind === 'fav' ? store.favs : store.log;
+  arr.unshift(obj); lsSet(kind === 'fav' ? 'pc.favs' : 'pc.log', arr); renderLists(); return true;
+}
+async function delItem(kind, id) {
+  const col = kind === 'fav' ? store.favCol : store.logCol;
+  if (col) { try { await col.doc(id).delete(); } catch (e) { flash('Couldn\u2019t delete that. Try again.'); } return; }
+  const key = kind === 'fav' ? 'favs' : 'log';
+  store[key] = store[key].filter(x => x.id !== id); lsSet('pc.' + key, store[key]); renderLists();
+}
+function flash(msg) { store.note = msg; renderLists(); }
+
+const canStore = (() => { try { localStorage.setItem('pc.test', '1'); localStorage.removeItem('pc.test'); return true; } catch (e) { return false; } })();
+store.note = canStore ? 'Saved on this phone. Use Back up below to keep a copy.' : 'This phone isn\u2019t letting the app save, so brews won\u2019t be kept after you close it. Use Back up below to keep a copy.';
+
+/* ---------- wizard ---------- */
+const QS = ['method', 'roast', 'process', 'grinder', 'size', 'flavour', 'strength'];
+function activeQs() { const m = M[S.method]; return QS.filter(q => !(q === 'flavour' && m.noFlavour) && !(q === 'process' && (m.cold || S.method === 'moka' || m.espresso))); }
+function optList(q) {
+  const m = M[S.method];
+  if (q === 'method') return {title:'How are you brewing today?', help:'Pick your brewer.', tiles:true, key:'method', items:ORDER.map(k => [k, M[k].name, M[k].sub, k])};
+  if (q === 'roast') return {title:'How dark is the roast?', help:'Check the bag, or look at the beans.', key:'roast', items:ROASTS.map(x => [x[0], x[1], x[2], 'bean'])};
+  if (q === 'process') return {title:'How was the coffee processed?', help:'It\u2019s usually on the bag next to the origin.', key:'process', items:PROCS.map(x => [x[0], x[1], x[2]])};
+  if (q === 'grinder') return {title:'Which grinder are you using?', help:'I\u2019ll give you the exact setting for it.', key:'model', items:GORDER.map(k => [k, GRINDERS[k].name, k === 'generic' ? 'I\u2019ll describe the grind instead.' : '', 'grinder'])};
+  if (q === 'size') return {title:'How much are you making?', help:m.espresso ? 'Pick your basket size.' : 'I\u2019ll scale the coffee and water.', key:'size', items:m.sizes.map((x, i) => [String(i), x[1], m.espresso ? x[0] + ' g of coffee' : x[0] + ' ml of water'])};
+  if (q === 'flavour') return {title:'What flavour do you want?', help:'Same beans, different cup.', key:'flavour', items:FLAVS.map(x => [x[0], x[1], x[2]])};
+  return {title:'How strong do you like it?', help:'Body and intensity.', key:'strength', items:STRS.map(x => [x[0], x[1], x[2]])};
+}
+function cur(key) { return key === 'size' ? String(Math.min(S.size || 0, M[S.method].sizes.length - 1)) : S[key]; }
+
+function renderBrew() {
+  const main = $('v-brew');
+  $('startbar').hidden = !(S.view === 'brew' && S.screen === 'recipe');
+  $('subline').hidden = S.screen !== 'home';
+  if (S.screen === 'wizard') {
+    const qs = activeQs(); S.q = clamp(S.q, 0, qs.length - 1);
+    const q = qs[S.q], o = optList(q), c = cur(o.key);
+    main.innerHTML = `<div class="wrap wiz">
+      <div class="wtop"><button class="back" data-w="back">${S.q === 0 ? 'Cancel' : 'Back'}</button><span class="count">Question ${S.q + 1} of ${qs.length}</span></div>
+      <div class="bar">${qs.map((_, i) => `<i class="${i <= S.q ? 'on' : ''}"></i>`).join('')}</div>
+      <h2 class="q">${o.title}</h2><p class="qhelp">${o.help}</p>
+      <div class="opts${o.tiles ? ' tiles' : ''}">${o.items.map(([v, l, d, ic]) => `<button class="opt" data-pick="${o.key}" data-v="${v}" aria-pressed="${String(c) === v}">${ic ? svg(ic) : ''}<div><b>${esc(l)}</b>${d ? `<span>${esc(d)}</span>` : ''}</div></button>`).join('')}</div>
+    </div>`;
+    return;
+  }
+  if (S.screen === 'recipe') { renderRecipe(); return; }
+  // home
+  const L = S.last && M[S.last.method] ? S.last : null;
+  const lastR = L ? recipe(Object.assign({}, S, L)) : null;
+  main.innerHTML = `<div class="hero"><div class="wrap">
+      <button class="big primary" data-w="new">Start a new brew</button>
+      ${lastR ? `<button class="again" data-w="again">${svg(lastR.key)}<div><b>Brew the same again</b><span>${esc(M[lastR.key].name)} · ${esc(ROASTS.find(x => x[0] === L.roast)[1].toLowerCase())} roast · ${r1(lastR.dose)} g${lastR.set && !lastR.set.none ? ' · ' + esc(lastR.set.text) : ''}</span></div><i>›</i></button>` : ''}
+    </div></div>
+    <div class="wrap">
+      ${store.favs.length ? `<h2>Your favourites</h2><div class="mini">${store.favs.slice(0, 4).map(f => `<button data-brewfav="${esc(f.id)}"><span><b>${esc(f.name)}</b><br><small>${esc(recipeLine(f))}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>` : ''}
+      <h2>How it works</h2>
+      <div class="card"><ul class="why">
+        <li>I ask up to seven quick questions, one at a time.</li>
+        <li>You get a recipe built from barista methods like Hoffmann's and Kasuya's 4:6, with the exact setting for your grinder.</li>
+        <li>A big timer walks you through every pour.</li>
+        <li>Tell me how it tasted and I'll fix the next cup.</li>
+      </ul></div>
+    </div>`;
+}
+
+function renderRecipe() {
+  const r = recipe(), m = r.m, gi = grindInfo(r.grind), st = r.set, mine = (S.grinder || {})[S.method] || '';
+  const grindBox = st && !st.none
+    ? `<div class="st wide grind"><label>Grind on your ${esc(st.G.name)}</label><span class="num">${esc(st.text)}</span><p>${st.total ? esc(st.total) + '. ' : ''}${gi.name}, ${gi.desc.toLowerCase()}. Usual range ${esc(st.range)}${st.est ? ' (my estimate, no published number)' : ''}.</p>${st.noEsp ? '<p style="color:var(--acc2);font-weight:600">This grinder isn\u2019t built for espresso, so shots may run fast.</p>' : ''}</div>`
+    : `<div class="st wide"><label>Grind</label><span class="num">${gi.name}</span><p>${gi.desc}.${st && st.noEsp ? ' This grinder can\u2019t grind fine enough for espresso.' : ''}</p></div>`;
+  const tuned = Object.values(r.t).some(v => v);
+  $('v-brew').innerHTML = `<div class="wrap">
+    <div class="wtop"><button class="back" data-w="edit">Change answers</button><span class="count"><button class="back" data-w="home">Home</button></span></div>
+    <div class="rhead">${svg(r.key)}<div><h2>Your ${esc(m.name)} recipe</h2><p>${esc([ROASTS.find(x => x[0] === S.roast)[1] + ' roast', m.cold || S.method === 'moka' || m.espresso ? '' : PROCS.find(x => x[0] === S.process)[1].toLowerCase(), m.sizes[Math.min(S.size, m.sizes.length - 1)][1]].filter(Boolean).join(' · '))}</p></div></div>
+    <div class="stats">
+      <div class="st"><label>Coffee</label><span class="num">${r1(r.dose)}<small> g</small></span></div>
+      <div class="st"><label>${m.espresso ? 'Shot in the cup' : S.method === 'moka' ? 'Water in base' : 'Water'}</label><span class="num">${r.water}<small> ${m.espresso ? 'g' : 'ml'}</small></span></div>
+      <div class="st"><label>Temperature</label><span class="num">${m.cold ? 'Cold' : r.temp + '<small> °C</small>'}</span><p>${tempTip(r.temp, r.key)}.</p></div>
+      <div class="st"><label>Ratio and time</label><span class="num">1:${nice(r.ratio)}</span><p>${m.espresso ? 'Shot about ' + r.shot + ' s' : 'Total ' + timeLabel(r)}</p></div>
+      ${grindBox}
+    </div>
+    <h2>Why this recipe</h2>
+    <div class="card"><ul class="why">${why(r).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
+    <div class="card"><details class="adj"${tuned ? ' open' : ''}><summary>Fine-tune for ${esc(m.name)}${tuned ? ' (your tweaks are on)' : ''}</summary>
+      <div class="adjrow"><span>Coffee</span><button class="step" data-adj="dose" data-d="-0.5" aria-label="Less coffee">−</button><b>${r1(r.dose)} g</b><button class="step" data-adj="dose" data-d="0.5" aria-label="More coffee">+</button></div>
+      ${m.espresso ? '' : `<div class="adjrow"><span>Water</span><button class="step" data-adj="water" data-d="-10" aria-label="Less water">−</button><b>${r.water} ml</b><button class="step" data-adj="water" data-d="10" aria-label="More water">+</button></div>`}
+      ${m.cold || S.method === 'moka' ? '' : `<div class="adjrow"><span>Temperature</span><button class="step" data-adj="temp" data-d="-1" aria-label="Cooler">−</button><b>${r.temp} °C</b><button class="step" data-adj="temp" data-d="1" aria-label="Hotter">+</button></div>`}
+      <div class="adjrow"><span>Grind</span><button class="step" data-adj="grind" data-d="-0.75" aria-label="Finer">−</button><b>${st && !st.none ? esc(st.text) : gi.name}</b><button class="step" data-adj="grind" data-d="0.75" aria-label="Coarser">+</button></div>
+      <p class="note">These tweaks are remembered for ${esc(m.name)}. Minus on grind is finer.</p>
+      ${tuned ? '<div class="btns"><button class="btn ghost" data-w="resettune">Reset my tweaks</button></div>' : ''}
+    </details>
+      <label class="field" for="beans">Which beans? (optional)</label>
+      <input type="text" id="beans" value="${esc(S.beans || '')}" placeholder="e.g. Huila, washed" autocomplete="off">
+      <label class="field" for="grinder">My own grinder note for ${esc(m.name)} (optional)</label>
+      <input type="text" id="grinder" value="${esc(mine)}" placeholder="e.g. went 2 clicks finer for this bag" autocomplete="off">
+      <div class="btns" id="favrow">${favRow()}</div>
+    </div>
+  </div>`;
+}
+let favOpen = false;
+function favRow() {
+  return favOpen
+    ? `<div style="flex:1 1 100%"><label class="field" for="favName" style="margin-top:6px">Name this recipe</label><input type="text" id="favName" value="${esc(defaultName())}" autocomplete="off"><div class="btns"><button class="btn ghost" data-fav="cancel">Cancel</button><button class="btn primary" data-fav="save">Save</button></div></div>`
+    : `<button class="btn ghost" data-fav="open">Save as favourite</button>`;
+}
+const defaultName = () => M[S.method].name + ' · ' + (S.beans ? S.beans : ROASTS.find(x => x[0] === S.roast)[1] + ' roast');
+const answers = () => ({method:S.method, roast:S.roast, process:S.process, model:S.model, size:S.size, flavour:S.flavour, strength:S.strength});
+
+function pick(key, v) {
+  if (key === 'size') S.size = +v;
+  else if (key === 'method') { if (S.method !== v) S.size = 0; S.method = v; }
+  else if (key === 'model') { S.model = v; lsSet('pc.modelset', true); }
+  else S[key] = v;
+  const qs = activeQs(), i = qs.indexOf(key === 'model' ? 'grinder' : key);
+  if (i >= 0 && i < qs.length - 1) S.q = i + 1; else S.screen = 'recipe';
+  saveSetup(); render(); window.scrollTo && tryScroll();
+}
+function tryScroll() { try { window.scrollTo(0, 0); } catch (e) {} }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.closest('#brew')) return;
+  const d = b.dataset;
+  if (d.pick) pick(d.pick, d.v);
+  else if (d.w === 'new') { S.screen = 'wizard'; S.q = 0; saveSetup(); render(); tryScroll(); }
+  else if (d.w === 'again') { Object.assign(S, S.last); S.screen = 'recipe'; saveSetup(); render(); tryScroll(); }
+  else if (d.w === 'back') { if (S.q === 0) S.screen = 'home'; else S.q--; saveSetup(); render(); }
+  else if (d.w === 'edit') { S.screen = 'wizard'; S.q = 0; saveSetup(); render(); tryScroll(); }
+  else if (d.w === 'home') { S.screen = 'home'; saveSetup(); render(); tryScroll(); }
+  else if (d.w === 'resettune') { S.tune = Object.assign({}, S.tune, {[S.method]: ZERO()}); saveSetup(); renderRecipe(); }
+  else if (d.adj) { const t = tuneOf(S, S.method); t[d.adj] = r1(t[d.adj] + +d.d); if (d.adj === 'grind') t.grind = clamp(t.grind, -9, 9); S.tune = Object.assign({}, S.tune, {[S.method]: t}); saveSetup(); renderRecipe(); }
+  else if (d.fav === 'open') { favOpen = true; $('favrow').innerHTML = favRow(); const f = $('favName'); f && f.focus(); }
+  else if (d.fav === 'cancel') { favOpen = false; $('favrow').innerHTML = favRow(); }
+  else if (d.fav === 'save') saveFav();
+  else if (d.tab) setView(d.tab);
+  else if (d.load) loadFav(d.load, false);
+  else if (d.brewfav) loadFav(d.brewfav, true);
+  else if (d.del) askDel(b, d.kind, d.del);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'beans') { S.beans = e.target.value.slice(0, 80); saveSetup(); }
+  if (e.target.id === 'grinder') { S.grinder = Object.assign({}, S.grinder, {[S.method]: e.target.value.slice(0, 60)}); saveSetup(); }
+});
+
+async function saveFav() {
+  const name = (($('favName') || {}).value || defaultName()).trim().slice(0, 60);
+  const fav = Object.assign({t:Date.now(), name, beans:S.beans || '', grinder:(S.grinder || {})[S.method] || '', adj:tuneOf(S, S.method)}, answers());
+  const ok = await addItem('fav', fav);
+  if (ok) { favOpen = false; $('favrow').innerHTML = favRow() + '<p class="note" style="flex:1 1 100%">Saved. It\u2019s on your home screen and under Saved.</p>'; }
+}
+function loadFav(id, go) {
+  const f = store.favs.find(x => x.id === id); if (!f || !M[f.method]) return;
+  S.method = f.method; S.roast = f.roast || 'medium'; S.strength = f.strength || 'balanced'; S.size = +f.size || 0;
+  S.process = f.process || 'washed'; S.flavour = f.flavour || 'balanced'; S.beans = f.beans || '';
+  if (GRINDERS[f.model]) S.model = f.model;
+  if (f.adj) S.tune = Object.assign({}, S.tune, {[f.method]: Object.assign(ZERO(), f.adj)});
+  if (f.grinder) S.grinder = Object.assign({}, S.grinder, {[f.method]: f.grinder});
+  S.screen = 'recipe'; saveSetup(); setView('brew');
+  if (go) openBrew();
+}
+function askDel(b, kind, id) {
+  if (b.dataset.sure) { delItem(kind, id); return; }
+  b.dataset.sure = '1'; b.textContent = 'Tap again to delete';
+  setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Delete'; } }, 3000);
+}
+
+/* ---------- saved & log ---------- */
+function recipeLine(o) {
+  const m = M[o.method]; if (!m) return '';
+  const r = o.dose ? o : recipe(Object.assign(defaults(), o, {tune:{[o.method]: Object.assign(ZERO(), o.adj || {})}}));
+  const set = o.setting || (r.set && !r.set.none ? r.set.text : '');
+  return `${m.name} · ${r1(r.dose)} g · ${r.water} ${m.espresso ? 'g' : 'ml'} · ${m.cold ? 'cold' : r.temp + ' °C'}${set ? ' · ' + set : ''}`;
+}
+function renderLists() {
+  const where = store.mode === 'db' ? 'Kept in your Claude account, so they show on any device.' : '';
+  $('savedNote').textContent = store.note || where;
+  $('logNote').textContent = store.note || where;
+  $('favs').innerHTML = store.favs.length ? store.favs.map(f => `
+    <div class="item"><h3>${esc(f.name)}</h3><p>${esc(recipeLine(f))}</p>${f.grinder ? `<p>Note: ${esc(f.grinder)}</p>` : ''}
+      <div class="btns"><button class="btn primary" data-brewfav="${esc(f.id)}">Brew now</button><button class="btn" data-load="${esc(f.id)}">See recipe</button><button class="btn ghost" data-del="${esc(f.id)}" data-kind="fav">Delete</button></div></div>`).join('')
+    : '<div class="empty">No saved recipes yet. Build one on the Brew tab and tap Save as favourite.</div>';
+  const L = store.log;
+  if (L.length) {
+    const rated = L.filter(x => x.rating), avg = rated.length ? r1(rated.reduce((a, x) => a + x.rating, 0) / rated.length) : '–';
+    const cnt = {}; L.forEach(x => cnt[x.method] = (cnt[x.method] || 0) + 1);
+    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    $('logSum').innerHTML = `<div class="summary"><div><b>${L.length}</b><span>brews</span></div><div><b>${avg}</b><span>average stars</span></div><div><b style="font-size:18px;line-height:1.35">${M[top] ? M[top].name : '–'}</b><span>most brewed</span></div></div>`;
+  } else $('logSum').innerHTML = '';
+  $('log').innerHTML = L.length ? L.map(x => {
+    const when = new Date(x.t).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
+    const stars = x.rating ? '★'.repeat(x.rating) + '☆'.repeat(5 - x.rating) : '';
+    return `<div class="item"><h3>${esc(M[x.method] ? M[x.method].name : 'Brew')}${x.beans ? ' · ' + esc(x.beans) : ''}</h3>
+      <p>${esc(when)} ${stars ? `<span class="stars">${stars}</span>` : ''}</p><p>${esc(recipeLine(x))}</p>
+      ${x.taste ? `<span class="tag">${esc(x.taste)}</span>` : ''}${x.body ? `<span class="tag">${esc(x.body)}</span>` : ''}${x.drain ? `<span class="tag">Drain: ${esc(x.drain)}</span>` : ''}
+      ${x.fix ? `<p>Next time: ${esc(x.fix)}</p>` : ''}
+      <div class="btns"><button class="btn ghost" data-del="${esc(x.id)}" data-kind="log">Delete</button></div></div>`;
+  }).join('') : '<div class="empty">Your brews show up here after you finish one and tell me how it tasted.</div>';
+}
+
+function setView(v) {
+  S.view = v; lsSet('pc.setup', S);
+  $('v-brew').hidden = v !== 'brew';
+  ['saved', 'log'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === v));
+  renderBrew();
+  $('startbar').hidden = !(v === 'brew' && S.screen === 'recipe');
+  $('subline').hidden = !(v === 'brew' && S.screen === 'home');
+  tryScroll();
+}
+function render() { renderBrew(); renderLists(); }
+
+/* ---------- sound, vibration, screen ---------- */
+let AC = null, wake = null;
+function unlockAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) { AC = null; } }
+function beep(f = 880, d = 0.12, n = 1) {
+  if (!AC) return;
+  try { for (let i = 0; i < n; i++) { const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + i * (d + 0.08); o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t + d + 0.02); } } catch (e) {}
+}
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+async function keepAwake() { try { wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; } }
+function letSleep() { try { wake && wake.release(); } catch (e) {} wake = null; }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && B && !B.done && !wake) keepAwake(); });
+
+/* ---------- guided brew ---------- */
+let B = null, tick = 0, last = 0;
+const C = 2 * Math.PI * 88;
+function openBrew() {
+  unlockAudio();
+  const r = recipe();
+  S.last = answers(); saveSetup();
+  B = {r, steps:steps(r), i:0, state:'idle', left:0, el:0, total:0, confirm:false, done:false, F:{taste:'', drain:'', rating:0, stage:0, applied:false}};
+  setStep(0);
+  $('brew').hidden = false; document.body.style.overflow = 'hidden';
+  keepAwake();
+  clearInterval(tick); last = performance.now(); tick = setInterval(loop, 100);
+}
+function closeBrew() { clearInterval(tick); if (B && B.done) { S.screen = 'home'; saveSetup(); renderBrew(); } B = null; $('brew').hidden = true; document.body.style.overflow = ''; letSleep(); }
+function setStep(i) { B.i = i; const st = B.steps[i]; B.left = (st.secs || 0) * 1000; B.el = 0; B.state = 'idle'; B.warned = 4; B.hit = false; drawBrew(); }
+function goNext(auto) {
+  if (B.i >= B.steps.length - 1) { finish(); return; }
+  setStep(B.i + 1);
+  if (auto && B.steps[B.i].kind === 'timer') { B.state = 'run'; drawBrew(); }
+}
+function loop() {
+  const now = performance.now(), dt = now - last; last = now;
+  if (!B || B.state !== 'run') return;
+  const st = B.steps[B.i];
+  B.total += dt;
+  if (st.kind === 'timer') {
+    B.left -= dt;
+    const s = Math.ceil(B.left / 1000);
+    if (s <= 3 && s >= 1 && s < B.warned) { B.warned = s; beep(660, 0.08); }
+    if (B.left <= 0) {
+      const over = -B.left;
+      beep(988, 0.25, 2); buzz([250, 120, 250]);
+      goNext(true);
+      if (B && B.state === 'run' && B.steps[B.i].kind === 'timer') B.left -= over;
+      return;
+    }
+  } else if (st.kind === 'watch') {
+    B.el += dt;
+    if (st.secs && !B.hit && B.el >= st.secs * 1000) { B.hit = true; beep(988, 0.25, 2); buzz([250, 120, 250]); }
+  }
+  updateTick();
+}
+function updateTick() {
+  if (!B || B.done) return;
+  const st = B.steps[B.i], dg = $('bt-dig'), fg = $('bt-fg'), tot = $('bt-tot');
+  if (tot) tot.textContent = 'Total ' + fmt(B.total / 1000);
+  if (!dg) return;
+  if (st.kind === 'timer') { dg.textContent = fmt(Math.ceil(B.left / 1000)); fg.style.strokeDashoffset = C * (1 - clamp(B.left / (st.secs * 1000), 0, 1)); }
+  else if (st.kind === 'watch') { dg.textContent = fmt(Math.floor(B.el / 1000)); fg.style.strokeDashoffset = st.secs ? C * (1 - clamp(B.el / (st.secs * 1000), 0, 1)) : C * (1 - ((B.el / 1000) % 60) / 60); }
+}
+function prevTo(i) { for (let j = i - 1; j >= 0; j--) if (B.steps[j].to) return B.steps[j].to; return 0; }
+function drawBrew() {
+  if (!B) return;
+  if (B.done) { drawFinish(); return; }
+  const st = B.steps[B.i], n = B.steps.length, nx = B.steps[B.i + 1];
+  let main = 'Done', sub = '';
+  if (st.kind === 'timer') { main = B.state === 'run' ? 'Pause' : B.state === 'pause' ? 'Resume' : 'Start timer'; sub = B.state === 'idle' ? 'tap Start timer' : B.state === 'pause' ? 'paused' : 'remaining'; }
+  if (st.kind === 'watch') { main = B.state === 'idle' ? 'Start' : st.title === 'Heat on medium' ? 'It\u2019s flowing' : 'Done'; sub = st.secs ? 'target ' + fmt(st.secs) : 'watching'; }
+  const ringOff = st.kind === 'timer' ? C * (1 - clamp(B.left / (st.secs * 1000), 0, 1)) : st.kind === 'watch' ? C : 0;
+  const prev = st.to ? prevTo(B.i) : 0;
+  $('brewIn').innerHTML = `
+    <div class="bt-top"><span>Step ${B.i + 1} of ${n}</span><span>·</span><span id="bt-tot">Total ${fmt(B.total / 1000)}</span><button class="x" data-bt="x" aria-label="End brew">×</button></div>
+    <div class="prog">${B.steps.map((_, i) => `<i class="${i < B.i ? 'done' : i === B.i ? 'now' : ''}"></i>`).join('')}</div>
+    ${B.confirm ? '<div class="confirm"><span>End this brew?</span><button data-bt="keep">Keep brewing</button><button class="end" data-bt="end">End</button></div>' : ''}
+    <div class="ringbox"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle id="bt-fg" class="fg" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${ringOff}" style="${st.kind === 'prep' ? 'stroke:var(--crema);opacity:.55' : ''}"/></svg>
+      <div class="digits">${st.kind === 'prep' ? '<span class="num" style="font-size:54px">✓</span><span>no timer, tap Done</span>' : `<span class="num" id="bt-dig">${st.kind === 'timer' ? fmt(Math.ceil(B.left / 1000)) : fmt(B.el / 1000)}</span><span>${sub}</span>`}</div></div>
+    <h2 class="bt-title">${esc(st.title)}</h2>
+    <p class="bt-text">${esc(st.text)}</p>
+    ${st.to ? `<div class="pour"><b>${B.r.key === 'espresso' ? 'Stop at' : 'Pour to'} ${st.to} g</b>${prev ? `<span>+${st.to - prev} g this pour</span>` : '<span>on the scale</span>'}</div>` : ''}
+    ${nx ? `<p class="nextup">Next: ${esc(nx.title)}${nx.kind === 'timer' ? ' · ' + fmt(nx.secs) : ''}</p>` : '<p class="nextup">Last step</p>'}
+    <div class="ctrl"><button class="side" data-bt="back" ${B.i === 0 ? 'disabled' : ''}>Back</button><button class="main" data-bt="main">${main}</button><button class="side" data-bt="skip">${B.i === n - 1 ? 'Finish' : 'Skip'}</button></div>`;
+}
+function finish() { B.done = true; B.state = 'done'; letSleep(); beep(1175, 0.3, 3); drawBrew(); }
+
+const TASTES = [['Sour','Sour or sharp','Tangy, thin, like unripe fruit.'],['Bitter','Bitter or dry','Harsh, burnt, leaves your mouth dry.'],['Weak','Weak or watery','Flat, not much flavour.'],['Strong','Too strong','Heavy, intense, hard to drink.'],['Balanced','Balanced and sweet','I\u2019d drink this again.']];
+const DRAINS = [['Fast','Faster than that','It drained early.'],['Right','About right','Close to the target.'],['Slow','Slower than that','It took longer.']];
+function targetTime(r) { return r.key === 'v60' ? '3:30' : '4:00 to 4:30'; }
+function finStages() { return B.r.m.pourover ? ['taste', 'drain', 'rate', 'fix'] : ['taste', 'rate', 'fix']; }
+
+function fixFor(r, F) {
+  const key = r.key, m = r.m, ch = {dose:0, temp:0, grind:0}, why = [];
+  const canTemp = !m.cold && key !== 'moka';
+  const unit = m.espresso ? 0.5 : Math.max(1, Math.round(r.water / 250));
+  if (F.taste === 'Sour') {
+    if (F.drain === 'Slow') { if (canTemp) ch.temp = 1; why.push('Sour but slow often means the water ran unevenly. Hotter water helps, and give a gentle swirl after each pour.'); }
+    else { ch.grind = -0.75; if (canTemp && r.temp < 99) ch.temp = 1; why.push(m.espresso ? 'Sour means the shot ran too fast and didn\u2019t pull enough sweetness. A finer grind slows it down.' : 'Sour means under-extracted: the water didn\u2019t pull enough sweetness out. A finer grind and hotter water fix that.'); }
+  } else if (F.taste === 'Bitter') {
+    if (F.drain === 'Fast') { if (canTemp) ch.temp = -1; why.push('Bitter but fast can mean the water found channels. Cooler water helps, and pour more gently.'); }
+    else { ch.grind = 0.75; if (canTemp) ch.temp = -1; why.push('Bitter or dry means over-extracted: too much came out. A coarser grind and cooler water calm it down.'); }
+  } else if (F.taste === 'Weak') {
+    ch.dose = unit; why.push('Weak means there wasn\u2019t enough coffee for the water. A little more coffee gives more flavour without changing the balance.');
+  } else if (F.taste === 'Strong') {
+    ch.dose = -unit; why.push('Too strong means a bit too much coffee for the water. Use a little less, or add a splash of hot water to this cup.');
+  }
+  if (F.taste !== 'Sour' && F.taste !== 'Bitter') {
+    if (F.drain === 'Fast') { ch.grind -= 0.75; why.push(`It drained faster than the ${targetTime(r)} target, so grind a little finer to slow the water down.`); }
+    if (F.drain === 'Slow') { ch.grind += 0.75; why.push(`It drained slower than the ${targetTime(r)} target, so grind a little coarser.`); }
+  }
+  const any = ch.dose || ch.temp || ch.grind;
+  if (!any) why.push('That\u2019s a great cup. Save it as a favourite so you can make it again exactly like this.');
+  // describe the change in real units
+  const after = recipe(Object.assign({}, S, {tune:Object.assign({}, S.tune, {[key]: {dose:r.t.dose + ch.dose, water:r.t.water, temp:r.t.temp + ch.temp, grind:r.t.grind + ch.grind}})}));
+  const chips = [];
+  if (ch.grind) chips.push(after.set && !after.set.none ? `Grind ${after.set.text} (was ${r.set.text})` : `Grind ${ch.grind < 0 ? 'a little finer' : 'a little coarser'}`);
+  if (ch.temp && after.temp !== r.temp) chips.push(`${after.temp} °C (was ${r.temp} °C)`);
+  if (ch.dose) chips.push(`${r1(after.dose)} g coffee (was ${r1(r.dose)} g)`);
+  return {ch, why, chips, any};
+}
+
+function drawFinish() {
+  const F = B.F, stages = finStages(), stage = stages[F.stage], r = B.r;
+  const head = `<div class="bt-top"><span>${esc(r.m.name)} · ${r1(r.dose)} g · ${r.water} ${r.m.espresso ? 'g' : 'ml'}${B.total > 1000 ? ' · ' + fmt(B.total / 1000) : ''}</span><button class="x" data-bt="end" aria-label="Close">×</button></div>
+    <div class="prog">${stages.map((_, i) => `<i class="${i < F.stage ? 'done' : i === F.stage ? 'now' : ''}"></i>`).join('')}</div>`;
+  const opts = (k, list) => `<div class="opts">${list.map(([v, l, d]) => `<button class="opt" data-f="${k}" data-v="${v}" aria-pressed="${F[k] === v}"><div><b>${esc(l)}</b><span>${esc(d)}</span></div></button>`).join('')}</div>`;
+  let body = '';
+  if (stage === 'taste') body = `<h2 class="q">How does it taste?</h2><p class="qhelp">Take a sip once it\u2019s cooled a little. Pick the one that stands out most.</p>${opts('taste', TASTES)}`;
+  if (stage === 'drain') body = `<h2 class="q">How long did it take?</h2><p class="qhelp">The target was ${targetTime(r)}. ${B.total > 1000 ? 'Your timer showed ' + fmt(B.total / 1000) + '.' : ''}</p>${opts('drain', DRAINS)}`;
+  if (stage === 'rate') body = `<h2 class="q">How many stars?</h2><p class="qhelp">For your log.</p><div class="rate">${[1, 2, 3, 4, 5].map(i => `<button data-f="rating" data-v="${i}" class="${F.rating >= i ? 'on' : ''}" aria-label="${i} stars">★</button>`).join('')}</div><div class="btns" style="margin-top:20px"><button class="btn" data-bt="fnext">Skip</button></div>`;
+  if (stage === 'fix') {
+    const fx = fixFor(r, F);
+    body = `<h2 class="q">${fx.any ? 'Here\u2019s my fix' : 'Nailed it'}</h2>
+      <div class="fix"><h3>${fx.any ? 'For your next ' + esc(r.m.name) : 'Keep this recipe'}</h3>${fx.why.map(w => `<p>${esc(w)}</p>`).join('')}
+      ${fx.chips.length ? `<div class="chg">${fx.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}</div>
+      <div class="btns">${fx.any ? `<button class="btn primary" data-bt="apply">${F.applied ? 'Saved for next time' : 'Use this next time'}</button>` : ''}<button class="btn${fx.any ? '' : ' primary'}" data-bt="log">Save to log</button></div>
+      <div class="btns"><button class="btn" data-bt="end">Close without saving</button></div>`;
+  }
+  $('brewIn').innerHTML = `<div class="fin">${head}${body}</div>`;
+}
+
+$('brew').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !B) return;
+  const a = b.dataset.bt, st = B.steps[B.i];
+  if (b.dataset.f) {
+    const k = b.dataset.f, v = k === 'rating' ? +b.dataset.v : b.dataset.v;
+    B.F[k] = v; B.F.applied = false;
+    setTimeout(() => { if (B) { B.F.stage = Math.min(B.F.stage + 1, finStages().length - 1); drawBrew(); } }, k === 'rating' ? 250 : 120);
+    drawBrew(); return;
+  }
+  if (a === 'fnext') { B.F.stage = Math.min(B.F.stage + 1, finStages().length - 1); drawBrew(); }
+  else if (a === 'x') { B.confirm = true; drawBrew(); }
+  else if (a === 'keep') { B.confirm = false; drawBrew(); }
+  else if (a === 'end') closeBrew();
+  else if (a === 'back') { if (B.i > 0) setStep(B.i - 1); }
+  else if (a === 'skip') { const was = B.state === 'run' && st.kind === 'timer'; goNext(was); }
+  else if (a === 'main') {
+    unlockAudio();
+    if (st.kind === 'prep') goNext(false);
+    else if (st.kind === 'timer') { B.state = B.state === 'run' ? 'pause' : 'run'; drawBrew(); }
+    else if (st.kind === 'watch') { if (B.state === 'idle') { B.state = 'run'; drawBrew(); } else goNext(true); }
+  }
+  else if (a === 'apply') {
+    const fx = fixFor(B.r, B.F);
+    if (fx.any && !B.F.applied) {
+      const t = tuneOf(S, B.r.key); t.dose = r1(t.dose + fx.ch.dose); t.temp = r1(t.temp + fx.ch.temp); t.grind = clamp(r1(t.grind + fx.ch.grind), -9, 9);
+      S.tune = Object.assign({}, S.tune, {[B.r.key]: t}); B.F.applied = true; saveSetup(); renderBrew(); drawBrew();
+    }
+  }
+  else if (a === 'log') {
+    const r = B.r, F = B.F, fx = fixFor(r, F);
+    b.disabled = true; b.textContent = 'Saving…';
+    const ok = await addItem('log', Object.assign({t:Date.now(), beans:S.beans || '', dose:r1(r.dose), water:r.water, temp:r.temp, grind:r.grind,
+      setting:r.set && !r.set.none ? r.set.text : '', rating:F.rating, taste:F.taste, drain:F.drain, fix:fx.chips.join(', '), secs:Math.round(B.total / 1000)}, answers()));
+    if (ok) { closeBrew(); setView('log'); } else if (B) { b.disabled = false; b.textContent = 'Save to log'; }
+  }
+});
+$('start').addEventListener('click', openBrew);
+
+/* ---------- backup ---------- */
+const backupText = () => JSON.stringify({app:'perfect-cup', v:1, setup:S, favs:store.favs, log:store.log});
+$('bk').addEventListener('toggle', () => { if ($('bk').open) { $('bkText').value = backupText(); $('bkNote').textContent = ''; } });
+$('bk').addEventListener('click', e => {
+  const b = e.target.closest('button[data-bk]'); if (!b) return;
+  const ta = $('bkText'), note = $('bkNote');
+  if (b.dataset.bk === 'copy') {
+    ta.value = backupText();
+    const done = () => { note.textContent = 'Copied. Paste it into a note to keep it safe.'; };
+    const manual = () => { ta.select(); try { if (document.execCommand('copy')) { done(); return; } } catch (x) {} note.textContent = 'Select the text and copy it by hand.'; };
+    try { navigator.clipboard.writeText(ta.value).then(done, manual); } catch (x) { manual(); }
+  } else {
+    let d; try { d = JSON.parse(ta.value); } catch (x) { note.textContent = 'That text isn\u2019t a Perfect cup backup.'; return; }
+    if (!d || d.app !== 'perfect-cup' || !Array.isArray(d.favs) || !Array.isArray(d.log)) { note.textContent = 'That text isn\u2019t a Perfect cup backup.'; return; }
+    store.favs = d.favs.filter(x => x && typeof x === 'object' && M[x.method]);
+    store.log = d.log.filter(x => x && typeof x === 'object' && M[x.method]);
+    lsSet('pc.favs', store.favs); lsSet('pc.log', store.log);
+    if (d.setup && typeof d.setup === 'object') { lsSet('pc.setup', Object.assign({}, d.setup, {view:'log'})); boot({}); }
+    renderLists();
+    note.textContent = 'Restored ' + store.favs.length + ' favourites and ' + store.log.length + ' brews.';
+  }
+});
+
+/* ---------- boot ---------- */
+function boot(d) {
+  const saved = d && d.S ? d.S : lsGet('pc.setup', null);
+  S = Object.assign(defaults(), saved || {});
+  S.tune = Object.assign({}, (saved && saved.tune) || {});
+  // move tweaks from the earlier version (one shared set) onto its method
+  if (saved && saved.adj && Object.values(saved.adj).some(v => v) && !S.tune[S.method]) S.tune[S.method] = Object.assign(ZERO(), saved.adj);
+  delete S.adj;
+  S.grinder = Object.assign({}, (saved && saved.grinder) || {});
+  if (!M[S.method]) S.method = 'v60';
+  if (!GRINDERS[S.model]) S.model = 'q';
+  if (!PROCS.some(x => x[0] === S.process)) S.process = 'washed';
+  if (!FLAVS.some(x => x[0] === S.flavour)) S.flavour = 'balanced';
+  if (!['home', 'wizard', 'recipe'].includes(S.screen)) S.screen = 'home';
+  if (S.last && !M[S.last.method]) S.last = null;
+  const h = new Date().getHours();
+  $('today').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + new Date().toLocaleDateString([], {weekday:'long', day:'numeric', month:'long'});
+  render(); setView(S.view || 'brew');
+}
+boot({});
+if ('serviceWorker' in navigator && location.protocol === 'https:') { addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+}
+</script>
+</body>
+</html>
