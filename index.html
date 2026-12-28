@@ -140,6 +140,12 @@ select{width:100%;min-height:48px;margin-top:6px;padding:10px 12px;font:16px sys
 .rate{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .rate button{font-size:44px;width:56px;height:56px;color:color-mix(in srgb,var(--onband) 25%,transparent);line-height:1}
 .rate button.on{color:var(--acc)}
+.rate{position:relative}
+.star{position:relative;display:inline-block;font-size:46px;line-height:1;width:50px;height:54px;color:color-mix(in srgb,var(--onband) 25%,transparent)}
+.star b{position:absolute;left:0;top:0;overflow:hidden;color:var(--acc);font-weight:400}
+.star button{position:absolute;top:0;bottom:0;width:50%;padding:0;font-size:0}
+.star button.l{left:0}.star button.r{right:0}
+.rateval{text-align:center;color:var(--onband);font:700 20px system-ui,sans-serif;margin-top:6px;min-height:28px}
 .fix{background:color-mix(in srgb,var(--onband) 8%,transparent);border-radius:16px;padding:14px 16px;margin-top:12px}
 .fix h3{margin:0 0 4px;color:var(--onband);font-size:20px}
 .fix p{margin:6px 0 0;font-size:15px}
@@ -184,12 +190,14 @@ input[type=color]{width:60px;height:44px;border:1.5px solid var(--line);border-r
 <main id="v-brew"></main>
 
 <section class="wrap" id="v-saved" hidden>
+  <div class="wtop"><button class="back" data-w="goback">‹ Back</button></div>
   <h2>Saved recipes</h2>
   <p class="note" id="savedNote"></p>
   <div class="list" id="favs"></div>
 </section>
 
 <section class="wrap" id="v-log" hidden>
+  <div class="wtop"><button class="back" data-w="goback">‹ Back</button></div>
   <h2>Brew log</h2>
   <p class="note" id="logNote"></p>
   <div id="logSum"></div>
@@ -223,6 +231,9 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const r1 = x => Math.round(x * 10) / 10;
 const nice = x => Math.abs(x - Math.round(x)) < 0.2 ? Math.round(x) : r1(x);
+const isF = () => { try { return LOOK.unit === 'F'; } catch (e) { return false; } };
+const fT = c => isF() ? Math.round(c * 9 / 5 + 32) + ' °F' : c + ' °C';
+const dT = d => isF() ? Math.round(Math.abs(d) * 9 / 5) + ' °F' : Math.abs(d) + ' °C';
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 const ICON = {
@@ -330,7 +341,7 @@ function recipe(s = S) {
 
 function tempTip(t, key) {
   if (key === 'cold') return 'Cold or room-temperature filtered water';
-  if (key === 'espresso') return 'Set the machine to ' + t + ' °C and let it warm up fully';
+  if (key === 'espresso') return 'Set the machine to ' + fT(t) + ' and let it warm up fully';
   if (key === 'moka') return 'Fill with water just off the boil so the coffee doesn\u2019t cook on the stove';
   if (t >= 98) return 'Pour right off the boil';
   if (t >= 95) return 'Boil, then wait about 30 seconds';
@@ -344,14 +355,14 @@ function why(r) {
   if (key === 'v60') out.push(`Tetsu Kasuya's 4:6 method: the first 40% of the water sets sweet versus bright, the last 60% sets the strength. You picked ${FLAVS.find(x => x[0] === s.flavour)[1].toLowerCase()} and ${STRS.find(x => x[0] === s.strength)[1].toLowerCase()}.`);
   if (key === 'aero') out.push('James Hoffmann\u2019s AeroPress: one pour, a 2 minute steep, a swirl, then a slow press. Simple and very repeatable.');
   if (key === 'french') out.push('James Hoffmann\u2019s French press: skim the crust and wait 5 minutes before pouring. It gives a much cleaner cup with no sludge.');
-  if (key === 'espresso') out.push(s.roast === 'dark' ? 'Dark roasts extract easily, so a shorter 1:1.5 shot at 90 °C keeps bitterness down.' : s.roast === 'light' ? 'Light roasts need a longer 1:2 shot and hotter water to taste sweet, not sour.' : 'A 1:2 shot in about 28 seconds is the classic starting point.');
+  if (key === 'espresso') out.push(s.roast === 'dark' ? 'Dark roasts extract easily, so a shorter 1:1.5 shot at ' + fT(90) + ' keeps bitterness down.' : s.roast === 'light' ? 'Light roasts need a longer 1:2 shot and hotter water to taste sweet, not sour.' : 'A 1:2 shot in about 28 seconds is the classic starting point.');
   if (key === 'cold') out.push(`Cold water extracts slowly, so it needs a long steep. ${s.roast === 'dark' ? 'Dark roasts are ready sooner, about 12 hours.' : s.roast === 'light' ? 'Light roasts need longer, about 18 hours.' : 'Medium roasts are good at about 15 hours.'}`);
   if (!r.m.cold && key !== 'moka' && key !== 'espresso') {
-    if (s.roast === 'light') out.push(`Light roast: dense beans that are hard to extract, so hotter water (${r.temp} °C), a finer grind${r.m.pourover && key !== 'v60' ? ' and a longer 45 second bloom' : ''}.`);
-    if (s.roast === 'dark') out.push(`Dark roast: extracts fast and turns bitter easily, so cooler water (${r.temp} °C), a coarser grind${r.m.pourover && key !== 'v60' ? ' and a shorter 30 second bloom' : ''}.`);
+    if (s.roast === 'light') out.push(`Light roast: dense beans that are hard to extract, so hotter water (${fT(r.temp)}), a finer grind${r.m.pourover && key !== 'v60' ? ' and a longer 45 second bloom' : ''}.`);
+    if (s.roast === 'dark') out.push(`Dark roast: extracts fast and turns bitter easily, so cooler water (${fT(r.temp)}), a coarser grind${r.m.pourover && key !== 'v60' ? ' and a shorter 30 second bloom' : ''}.`);
   }
-  if (r.nat && !r.m.cold && key !== 'moka' && key !== 'espresso') out.push('Natural and honey coffees are fruity and extract easily, so the water is 2 °C cooler, the grind a touch coarser and the pours gentler.');
-  if (!r.m.noFlavour && key !== 'v60' && key !== 'espresso' && s.flavour !== 'balanced') out.push(s.flavour === 'bright' ? 'Brighter: 1 °C cooler water keeps more of the fruity acidity.' : 'Sweeter: 1 °C hotter water pulls out more caramel sweetness.');
+  if (r.nat && !r.m.cold && key !== 'moka' && key !== 'espresso') out.push('Natural and honey coffees are fruity and extract easily, so the water is ' + dT(2) + ' cooler, the grind a touch coarser and the pours gentler.');
+  if (!r.m.noFlavour && key !== 'v60' && key !== 'espresso' && s.flavour !== 'balanced') out.push(s.flavour === 'bright' ? 'Brighter: ' + dT(1) + ' cooler water keeps more of the fruity acidity.' : 'Sweeter: ' + dT(1) + ' hotter water pulls out more caramel sweetness.');
   out.push('Use filtered water. Very hard or very soft water makes even great beans taste flat or sour.');
   return out;
 }
@@ -363,7 +374,7 @@ function steps(r) {
   const P = (title, text) => ({kind:'prep', title, text});
   const Tm = (secs, title, text, to) => ({kind:'timer', secs, title, text, to});
   const Wt = (secs, title, text, to) => ({kind:'watch', secs, title, text, to});
-  const heat = P(`Heat water to ${T} °C`, tempTip(T, key) + '.');
+  const heat = P(`Heat water to ${fT(T)}`, tempTip(T, key) + '.');
   const gentle = r.nat ? 'Pour gently in small circles.' : 'Pour in steady circles from the center outwards.';
   switch (key) {
     case 'v60': {
@@ -486,7 +497,7 @@ function renderBrew() {
     const qs = activeQs(); S.q = clamp(S.q, 0, qs.length - 1);
     const q = qs[S.q], o = optList(q), c = cur(o.key);
     main.innerHTML = `<div class="wrap wiz">
-      <div class="wtop"><button class="back" data-w="back">${S.q === 0 ? 'Cancel' : 'Back'}</button><span class="count">Question ${S.q + 1} of ${qs.length}</span></div>
+      <div class="wtop"><button class="back" data-w="back">${S.q === 0 ? '‹ Home' : '‹ Back'}</button><span class="count">Question ${S.q + 1} of ${qs.length}</span></div>
       <div class="bar">${qs.map((_, i) => `<i class="${i <= S.q ? 'on' : ''}"></i>`).join('')}</div>
       <h2 class="q">${o.title}</h2><p class="qhelp">${o.help}</p>
       <div class="opts${o.tiles ? ' tiles' : ''}">${o.items.map(([v, l, d, ic]) => `<button class="opt" data-pick="${o.key}" data-v="${v}" aria-pressed="${String(c) === v}">${ic ? svg(ic) : ''}<div><b>${esc(l)}</b>${d ? `<span>${esc(d)}</span>` : ''}</div></button>`).join('')}</div>
@@ -520,12 +531,12 @@ function renderRecipe() {
     : `<div class="st wide"><label>Grind</label><span class="num">${gi.name}</span><p>${gi.desc}.${st && st.noEsp ? ' This grinder can\u2019t grind fine enough for espresso.' : ''}</p></div>`;
   const tuned = Object.values(r.t).some(v => v);
   $('v-brew').innerHTML = `<div class="wrap">
-    <div class="wtop"><button class="back" data-w="edit">Change answers</button><span class="count"><button class="back" data-w="home">Home</button></span></div>
+    <div class="wtop"><button class="back" data-w="goback">‹ Back</button><button class="back" data-w="edit">Change answers</button><span class="count"><button class="back" data-w="home">Home</button></span></div>
     <div class="rhead">${svg(r.key)}<div><h2>Your ${esc(m.name)} recipe</h2><p>${esc([ROASTS.find(x => x[0] === S.roast)[1] + ' roast', m.cold || S.method === 'moka' || m.espresso ? '' : PROCS.find(x => x[0] === S.process)[1].toLowerCase(), m.sizes[Math.min(S.size, m.sizes.length - 1)][1]].filter(Boolean).join(' · '))}</p></div></div>
     <div class="stats">
       <div class="st"><label>Coffee</label><span class="num">${r1(r.dose)}<small> g</small></span></div>
       <div class="st"><label>${m.espresso ? 'Shot in the cup' : S.method === 'moka' ? 'Water in base' : 'Water'}</label><span class="num">${r.water}<small> ${m.espresso ? 'g' : 'ml'}</small></span></div>
-      <div class="st"><label>Temperature</label><span class="num">${m.cold ? 'Cold' : r.temp + '<small> °C</small>'}</span><p>${tempTip(r.temp, r.key)}.</p></div>
+      <button class="st" data-w="unit" style="text-align:start" aria-label="Temperature, tap to switch °C or °F"><label>Temperature</label><span class="num">${m.cold ? 'Cold' : fT(r.temp).replace(/ (°[CF])$/, '<small> $1</small>')}</span><p>${tempTip(r.temp, r.key)}.${m.cold ? '' : ' Tap for ' + (isF() ? '°C' : '°F') + '.'}</p></button>
       <div class="st"><label>Ratio and time</label><span class="num">1:${nice(r.ratio)}</span><p>${m.espresso ? 'Shot about ' + r.shot + ' s' : 'Total ' + timeLabel(r)}</p></div>
       ${grindBox}
     </div>
@@ -534,7 +545,7 @@ function renderRecipe() {
     <div class="card"><details class="adj"${tuned ? ' open' : ''}><summary>Fine-tune for ${esc(m.name)}${tuned ? ' (your tweaks are on)' : ''}</summary>
       <div class="adjrow"><span>Coffee</span><button class="step" data-adj="dose" data-d="-0.5" aria-label="Less coffee">−</button><b>${r1(r.dose)} g</b><button class="step" data-adj="dose" data-d="0.5" aria-label="More coffee">+</button></div>
       ${m.espresso ? '' : `<div class="adjrow"><span>Water</span><button class="step" data-adj="water" data-d="-10" aria-label="Less water">−</button><b>${r.water} ml</b><button class="step" data-adj="water" data-d="10" aria-label="More water">+</button></div>`}
-      ${m.cold || S.method === 'moka' ? '' : `<div class="adjrow"><span>Temperature</span><button class="step" data-adj="temp" data-d="-1" aria-label="Cooler">−</button><b>${r.temp} °C</b><button class="step" data-adj="temp" data-d="1" aria-label="Hotter">+</button></div>`}
+      ${m.cold || S.method === 'moka' ? '' : `<div class="adjrow"><span>Temperature</span><button class="step" data-adj="temp" data-d="-1" aria-label="Cooler">−</button><b>${fT(r.temp)}</b><button class="step" data-adj="temp" data-d="1" aria-label="Hotter">+</button></div>`}
       <div class="adjrow"><span>Grind</span><button class="step" data-adj="grind" data-d="-0.75" aria-label="Finer">−</button><b>${st && !st.none ? esc(st.text) : gi.name}</b><button class="step" data-adj="grind" data-d="0.75" aria-label="Coarser">+</button></div>
       <p class="note">These tweaks are remembered for ${esc(m.name)}. Minus on grind is finer.</p>
       ${tuned ? '<div class="btns"><button class="btn ghost" data-w="resettune">Reset my tweaks</button></div>' : ''}
@@ -573,6 +584,8 @@ document.addEventListener('click', e => {
   if (d.pick) pick(d.pick, d.v);
   else if (d.w === 'new') { S.screen = 'wizard'; S.q = 0; saveSetup(); render(); tryScroll(); }
   else if (d.w === 'again') { Object.assign(S, S.last); S.screen = 'recipe'; saveSetup(); render(); tryScroll(); }
+  else if (d.w === 'goback') goBack();
+  else if (d.w === 'unit') { if (!M[S.method].cold) { LOOK.unit = isF() ? 'C' : 'F'; saveLook(); render(); } }
   else if (d.w === 'back') { if (S.q === 0) S.screen = 'home'; else S.q--; saveSetup(); render(); }
   else if (d.w === 'edit') { S.screen = 'wizard'; S.q = 0; saveSetup(); render(); tryScroll(); }
   else if (d.w === 'home') { S.screen = 'home'; saveSetup(); render(); tryScroll(); }
@@ -618,7 +631,11 @@ function recipeLine(o) {
   const m = M[o.method]; if (!m) return '';
   const r = o.dose ? o : recipe(Object.assign(defaults(), o, {tune:{[o.method]: Object.assign(ZERO(), o.adj || {})}}));
   const set = o.setting || (r.set && !r.set.none ? r.set.text : '');
-  return `${m.name} · ${r1(r.dose)} g · ${r.water} ${m.espresso ? 'g' : 'ml'} · ${m.cold ? 'cold' : r.temp + ' °C'}${set ? ' · ' + set : ''}`;
+  return `${m.name} · ${r1(r.dose)} g · ${r.water} ${m.espresso ? 'g' : 'ml'} · ${m.cold ? 'cold' : fT(r.temp)}${set ? ' · ' + set : ''}`;
+}
+function starText(v) {
+  v = Math.round((+v || 0) * 2) / 2; if (!v) return '';
+  return '★'.repeat(Math.floor(v)) + (v % 1 ? '½' : '') + '☆'.repeat(5 - Math.ceil(v)) + ' ' + v;
 }
 function renderLists() {
   const where = store.mode === 'db' ? 'Kept in your Claude account, so they show on any device.' : '';
@@ -637,7 +654,7 @@ function renderLists() {
   } else $('logSum').innerHTML = '';
   $('log').innerHTML = L.length ? L.map(x => {
     const when = new Date(x.t).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit'});
-    const stars = x.rating ? '★'.repeat(x.rating) + '☆'.repeat(5 - x.rating) : '';
+    const stars = starText(x.rating);
     return `<div class="item"><h3>${esc(M[x.method] ? M[x.method].name : 'Brew')}${x.beans ? ' · ' + esc(x.beans) : ''}</h3>
       <p>${esc(when)} ${stars ? `<span class="stars">${stars}</span>` : ''}</p><p>${esc(recipeLine(x))}</p>
       ${x.taste ? `<span class="tag">${esc(x.taste)}</span>` : ''}${x.body ? `<span class="tag">${esc(x.body)}</span>` : ''}${x.drain ? `<span class="tag">Drain: ${esc(x.drain)}</span>` : ''}
@@ -684,7 +701,7 @@ function openBrew() {
   keepAwake();
   clearInterval(tick); last = performance.now(); tick = setInterval(loop, 100);
 }
-function closeBrew() { clearInterval(tick); if (B && B.done) { S.screen = 'home'; saveSetup(); renderBrew(); } B = null; $('brew').hidden = true; document.body.style.overflow = ''; letSleep(); }
+function closeBrew() { setTimeout(() => dispatchEvent(new Event('pc-brew-closed')), 0); clearInterval(tick); if (B && B.done) { S.screen = 'home'; saveSetup(); renderBrew(); } B = null; $('brew').hidden = true; document.body.style.overflow = ''; letSleep(); }
 function setStep(i) { B.i = i; const st = B.steps[i]; B.left = (st.secs || 0) * 1000; B.el = 0; B.state = 'idle'; B.warned = 4; B.hit = false; drawBrew(); }
 function goNext(auto) {
   if (B.i >= B.steps.length - 1) { finish(); return; }
@@ -732,7 +749,7 @@ function drawBrew() {
   const ringOff = st.kind === 'timer' ? C * (1 - clamp(B.left / (st.secs * 1000), 0, 1)) : st.kind === 'watch' ? C : 0;
   const prev = st.to ? prevTo(B.i) : 0;
   $('brewIn').innerHTML = `
-    <div class="bt-top"><span>Step ${B.i + 1} of ${n}</span><span>·</span><span id="bt-tot">Total ${fmt(B.total / 1000)}</span><button class="x" data-bt="x" aria-label="End brew">×</button></div>
+    <div class="bt-top"><button class="x" data-bt="back" aria-label="Back" style="margin-left:0"${B.i === 0 ? ' disabled' : ''}>‹</button><span>Step ${B.i + 1} of ${n}</span><span>·</span><span id="bt-tot">Total ${fmt(B.total / 1000)}</span><button class="x" data-bt="x" aria-label="End brew">×</button></div>
     <div class="prog">${B.steps.map((_, i) => `<i class="${i < B.i ? 'done' : i === B.i ? 'now' : ''}"></i>`).join('')}</div>
     ${B.confirm ? '<div class="confirm"><span>End this brew?</span><button data-bt="keep">Keep brewing</button><button class="end" data-bt="end">End</button></div>' : ''}
     <div class="ringbox"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle id="bt-fg" class="fg" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${ringOff}" style="${st.kind === 'prep' ? 'stroke:var(--crema);opacity:.55' : ''}"/></svg>
@@ -775,20 +792,22 @@ function fixFor(r, F) {
   const after = recipe(Object.assign({}, S, {tune:Object.assign({}, S.tune, {[key]: {dose:r.t.dose + ch.dose, water:r.t.water, temp:r.t.temp + ch.temp, grind:r.t.grind + ch.grind}})}));
   const chips = [];
   if (ch.grind) chips.push(after.set && !after.set.none ? `Grind ${after.set.text} (was ${r.set.text})` : `Grind ${ch.grind < 0 ? 'a little finer' : 'a little coarser'}`);
-  if (ch.temp && after.temp !== r.temp) chips.push(`${after.temp} °C (was ${r.temp} °C)`);
+  if (ch.temp && after.temp !== r.temp) chips.push(`${fT(after.temp)} (was ${fT(r.temp)})`);
   if (ch.dose) chips.push(`${r1(after.dose)} g coffee (was ${r1(r.dose)} g)`);
   return {ch, why, chips, any};
 }
 
 function drawFinish() {
   const F = B.F, stages = finStages(), stage = stages[F.stage], r = B.r;
-  const head = `<div class="bt-top"><span>${esc(r.m.name)} · ${r1(r.dose)} g · ${r.water} ${r.m.espresso ? 'g' : 'ml'}${B.total > 1000 ? ' · ' + fmt(B.total / 1000) : ''}</span><button class="x" data-bt="end" aria-label="Close">×</button></div>
+  const head = `<div class="bt-top"><button class="x" data-bt="fback" aria-label="Back" style="margin-left:0">‹</button><span>${esc(r.m.name)} · ${r1(r.dose)} g · ${r.water} ${r.m.espresso ? 'g' : 'ml'}${B.total > 1000 ? ' · ' + fmt(B.total / 1000) : ''}</span><button class="x" data-bt="end" aria-label="Close">×</button></div>
     <div class="prog">${stages.map((_, i) => `<i class="${i < F.stage ? 'done' : i === F.stage ? 'now' : ''}"></i>`).join('')}</div>`;
   const opts = (k, list) => `<div class="opts">${list.map(([v, l, d]) => `<button class="opt" data-f="${k}" data-v="${v}" aria-pressed="${F[k] === v}"><div><b>${esc(l)}</b><span>${esc(d)}</span></div></button>`).join('')}</div>`;
   let body = '';
   if (stage === 'taste') body = `<h2 class="q">How does it taste?</h2><p class="qhelp">Take a sip once it\u2019s cooled a little. Pick the one that stands out most.</p>${opts('taste', TASTES)}`;
   if (stage === 'drain') body = `<h2 class="q">How long did it take?</h2><p class="qhelp">The target was ${targetTime(r)}. ${B.total > 1000 ? 'Your timer showed ' + fmt(B.total / 1000) + '.' : ''}</p>${opts('drain', DRAINS)}`;
-  if (stage === 'rate') body = `<h2 class="q">How many stars?</h2><p class="qhelp">For your log.</p><div class="rate">${[1, 2, 3, 4, 5].map(i => `<button data-f="rating" data-v="${i}" class="${F.rating >= i ? 'on' : ''}" aria-label="${i} stars">★</button>`).join('')}</div><div class="btns" style="margin-top:20px"><button class="btn" data-bt="fnext">Skip</button></div>`;
+  if (stage === 'rate') body = `<h2 class="q">How many stars?</h2><p class="qhelp">For your log.</p><div class="rate">${[1, 2, 3, 4, 5].map(i => `<span class="star">★<b style="width:${F.rating >= i ? 100 : F.rating >= i - .5 ? 50 : 0}%">★</b><button class="l" data-f="rating" data-v="${i - .5}" aria-label="${i - .5} stars">${i - .5}</button><button class="r" data-f="rating" data-v="${i}" aria-label="${i} stars">${i}</button></span>`).join('')}</div>
+    <p class="rateval">${F.rating ? F.rating + ' of 5' : 'Tap the left half of a star for a half star'}</p>
+    <div class="btns" style="margin-top:14px"><button class="btn${F.rating ? ' primary' : ''}" data-bt="fnext">${F.rating ? 'Next' : 'Skip'}</button></div>`;
   if (stage === 'fix') {
     const fx = fixFor(r, F);
     body = `<h2 class="q">${fx.any ? 'Here\u2019s my fix' : 'Nailed it'}</h2>
@@ -807,9 +826,10 @@ $('brew').addEventListener('click', async e => {
   if (b.dataset.f) {
     const k = b.dataset.f, v = k === 'rating' ? +b.dataset.v : b.dataset.v;
     B.F[k] = v; B.F.applied = false;
-    setTimeout(() => { if (B) { B.F.stage = Math.min(B.F.stage + 1, finStages().length - 1); drawBrew(); } }, k === 'rating' ? 250 : 120);
+    if (k !== 'rating') setTimeout(() => { if (B) { B.F.stage = Math.min(B.F.stage + 1, finStages().length - 1); drawBrew(); } }, 120);
     drawBrew(); return;
   }
+  if (a === 'fback') { goBack(); return; }
   if (a === 'fnext') { B.F.stage = Math.min(B.F.stage + 1, finStages().length - 1); drawBrew(); }
   else if (a === 'x') { B.confirm = true; drawBrew(); }
   else if (a === 'keep') { B.confirm = false; drawBrew(); }
@@ -875,7 +895,7 @@ const THEMES = {
   ocean:   {name:'Ocean',    band:'#0f3b4c', acc:'#ff7a59', bg:'#eef6f7', card:'#ffffff'},
   night:   {name:'Night',    band:'#0d1117', acc:'#38bdf8', bg:'#0b0f17', card:'#161c27'}
 };
-const LOOK0 = {theme:'espresso', custom:null, corners:'round', text:'normal', bar:'light'};
+const LOOK0 = {theme:'espresso', custom:null, corners:'round', text:'normal', bar:'light', unit:'C'};
 let LOOK = Object.assign({}, LOOK0, lsGet('pc.look', {}));
 const isHex = h => /^#[0-9a-f]{6}$/i.test(String(h));
 const hex2rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -911,7 +931,7 @@ function saveLook() { lsSet('pc.look', LOOK); }
 function renderLook() {
   const c = lookColors();
   const lseg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-lk="${k}" data-v="${v}" aria-pressed="${LOOK[k] === v}">${l}</button>`).join('')}</div>`;
-  $('v-look').innerHTML = `<h2>Look and feel</h2><p class="note">Changes show right away and stay saved on this phone.</p>
+  $('v-look').innerHTML = `<div class="wtop"><button class="back" data-w="goback">‹ Back</button></div><h2>Look and settings</h2><p class="note">Changes show right away and stay saved on this phone.</p>
     <h3 class="lh">Themes</h3>
     <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="theme" data-theme-pick="${k}" aria-pressed="${LOOK.theme === k && !LOOK.custom}"><span class="sw" style="background:${t.band}"><i style="background:${t.acc}"></i><i style="background:${t.bg}"></i></span><b>${t.name}</b></button>`).join('')}</div>
     <h3 class="lh">Your own colors</h3>
@@ -919,6 +939,7 @@ function renderLook() {
       <p class="note">Text color adjusts by itself so it stays easy to read.</p></div>
     <h3 class="lh">Bottom menu</h3>${lseg('bar', [['light', 'Light'], ['band', 'Same as header']])}
     <h3 class="lh">Corners</h3>${lseg('corners', [['round', 'Rounded'], ['square', 'Square'], ['pill', 'Extra round']])}
+    <h3 class="lh">Temperature</h3>${lseg('unit', [['C', 'Celsius °C'], ['F', 'Fahrenheit °F']])}
     <h3 class="lh">Text size</h3>${lseg('text', [['normal', 'Normal'], ['large', 'Large']])}
     <div class="btns" style="margin-top:20px"><button class="btn ghost" data-look-reset="1">Back to the original look</button></div>`;
 }
@@ -926,9 +947,10 @@ $('v-look').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.themePick && THEMES[b.dataset.themePick]) { LOOK.theme = b.dataset.themePick; LOOK.custom = null; }
   else if (b.dataset.lk) LOOK[b.dataset.lk] = b.dataset.v;
-  else if (b.dataset.lookReset) LOOK = Object.assign({}, LOOK0);
+  else if (b.dataset.lookReset) LOOK = Object.assign({}, LOOK0, {unit:LOOK.unit});
   else return;
   saveLook(); applyLook(); renderLook();
+  if (b.dataset.lk === 'unit') render();
 });
 $('v-look').addEventListener('input', e => {
   const k = e.target.dataset && e.target.dataset.col; if (!k || !isHex(e.target.value)) return;
@@ -937,6 +959,32 @@ $('v-look').addEventListener('input', e => {
 });
 $('v-look').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.col) renderLook(); });
 applyLook();
+
+/* ---------- back, from anywhere ---------- */
+function goBack() {
+  if (B) {
+    if (B.done) { if (B.F.stage > 0) { B.F.stage--; drawBrew(); } else { B.done = false; setStep(B.steps.length - 1); } return true; }
+    if (B.confirm) { B.confirm = false; drawBrew(); return true; }
+    if (B.i > 0) { setStep(B.i - 1); return true; }
+    B.confirm = true; drawBrew(); return true;
+  }
+  if (S.view !== 'brew') { setView('brew'); return true; }
+  if (S.screen === 'recipe') { S.screen = 'wizard'; S.q = activeQs().length - 1; saveSetup(); render(); tryScroll(); return true; }
+  if (S.screen === 'wizard') { if (S.q > 0) S.q--; else S.screen = 'home'; saveSetup(); render(); return true; }
+  return false;
+}
+const canHist = (() => { try { return window.top === window && !!history.pushState; } catch (e) { return false; } })();
+let guard = false;
+function ensureGuard() {
+  if (!canHist || guard) return;
+  const root = !B && S.view === 'brew' && S.screen === 'home';
+  if (root) return;
+  try { history.pushState({pc:1}, ''); guard = true; } catch (e) {}
+}
+if (canHist) {
+  addEventListener('popstate', () => { guard = false; goBack(); ensureGuard(); });
+  for (const ev of ['click', 'change']) document.addEventListener(ev, () => setTimeout(ensureGuard, 0), true);
+}
 
 /* ---------- boot ---------- */
 function boot(d) {
@@ -953,13 +1001,29 @@ function boot(d) {
   if (!FLAVS.some(x => x[0] === S.flavour)) S.flavour = 'balanced';
   if (!['home', 'wizard', 'recipe'].includes(S.screen)) S.screen = 'home';
   if (!['brew', 'saved', 'log', 'look'].includes(S.view)) S.view = 'brew';
+  setTimeout(ensureGuard, 0);
   if (S.last && !M[S.last.method]) S.last = null;
   const h = new Date().getHours();
   $('today').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + new Date().toLocaleDateString([], {weekday:'long', day:'numeric', month:'long'});
   render(); setView(S.view || 'brew');
 }
 boot({});
-if ('serviceWorker' in navigator && location.protocol === 'https:') { addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); }); }
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  // Check for a new version each time the app opens or comes back to the screen, and reload once when it arrives.
+  const hadSW = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW || reloaded) return;
+    reloaded = true;
+    if (!B) location.reload(); else addEventListener('pc-brew-closed', () => location.reload(), {once:true});
+  });
+  addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).then(reg => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(() => {});
+  });
+}
 }
 </script>
 </body>
