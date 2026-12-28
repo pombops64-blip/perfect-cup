@@ -10,7 +10,7 @@
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#120b08);--ink:light-dark(#24150e,#f4e9de);--mute:light-dark(#6f5a4d,#bba79a);--card:light-dark(#fff,#1f140f);--line:light-dark(#eadfd3,#3a2a20);--soft:light-dark(#f3e9de,#2a1b14);--band:#3a2318;--band2:#2a1910;--crema:#f2d8b3;--acc:#e0542c;--acc2:light-dark(#b8401e,#ff7a50)}
+:root{color-scheme:light dark;--bg:light-dark(#fbf8f4,#120b08);--ink:light-dark(#24150e,#f4e9de);--mute:light-dark(#6f5a4d,#bba79a);--card:light-dark(#fff,#1f140f);--line:light-dark(#eadfd3,#3a2a20);--soft:light-dark(#f3e9de,#2a1b14);--band:#3a2318;--band2:#2a1910;--crema:#f2d8b3;--onband:#fff;--onacc:#fff;--acc:#e0542c;--acc2:light-dark(#b8401e,#ff7a50)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,'Segoe UI',sans-serif;overflow-x:clip;padding-bottom:150px}
@@ -21,25 +21,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .wrap{max-width:640px;margin:0 auto;padding:0 16px}
 .top{background:var(--band);color:var(--crema);padding:18px 0 20px}
 .date{margin:0;font-size:14px;opacity:.8}
-h1{font-size:36px;line-height:1.05;margin:4px 0 6px;color:#fff}
+h1{font-size:36px;line-height:1.05;margin:4px 0 6px;color:var(--onband)}
 .sub{margin:0;font-size:15px;opacity:.85;max-width:34em}
 h2{font-size:19px;margin:24px 0 10px}
 .card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
 .btn{flex:1;min-height:46px;border-radius:12px;background:var(--soft);font-weight:600;font-size:15px;padding:6px 12px}
-.btn.primary,.primary{background:var(--acc);color:#fff}
+.btn.primary,.primary{background:var(--acc);color:var(--onacc)}
 .btn.ghost{background:none;border:1.5px solid var(--line)}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .note{font-size:13px;color:var(--mute);margin:10px 0 0}
 input[type=text]{width:100%;min-height:48px;margin-top:6px;padding:10px 14px;font-size:16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
 .field{display:block;margin-top:14px;font-size:14px;color:var(--mute);font-weight:500}
 /* home */
-.hero{background:var(--band);color:var(--crema);padding:0 0 22px}
-.big{display:block;width:100%;min-height:64px;border-radius:18px;font:700 21px system-ui,Roboto,sans-serif;margin-top:16px;box-shadow:0 6px 18px rgba(224,84,44,.35)}
-.again{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.08);border-radius:18px;padding:14px;margin-top:12px;color:var(--crema);text-align:start;width:100%}
+.hero{background:var(--band);color:var(--crema);padding:18px 0 24px;margin-top:-1px}
+.big{display:block;width:100%;min-height:64px;border-radius:18px;font:700 21px system-ui,Roboto,sans-serif;margin-top:0;box-shadow:0 6px 18px rgba(224,84,44,.35)}
+.again{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--onband) 8%,transparent);border-radius:18px;padding:14px;margin-top:12px;color:var(--crema);text-align:start;width:100%}
 .again svg,.ico{width:46px;height:46px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.again b{display:block;color:#fff;font:600 17px system-ui,Roboto,sans-serif}
+.again b{display:block;color:var(--onband);font:600 17px system-ui,Roboto,sans-serif}
 .again span{font-size:14px;opacity:.8}
-.again i{margin-inline-start:auto;font-style:normal;font-size:26px;color:#fff}
+.again i{margin-inline-start:auto;font-style:normal;font-size:26px;color:var(--onband)}
 .mini{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .mini button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:start;padding:12px 14px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);min-height:52px}
 .mini small{color:var(--mute);font-size:13px}
@@ -107,49 +107,69 @@ select{width:100%;min-height:48px;margin-top:6px;padding:10px 12px;font:16px sys
 .brew{position:fixed;inset:0;background:var(--band2);color:var(--crema);z-index:20;overflow-y:auto}
 .brew .wrap{min-height:100%;display:flex;flex-direction:column;padding-top:14px;padding-bottom:20px}
 .bt-top{display:flex;align-items:center;gap:10px;font-size:14px}
-.bt-top .x{margin-left:auto;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);font-size:22px;color:#fff;flex:none}
+.bt-top .x{margin-left:auto;width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--onband) 10%,transparent);font-size:22px;color:var(--onband);flex:none}
 .prog{display:flex;gap:4px;margin:10px 0 6px}
-.prog i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.15)}
+.prog i{flex:1;height:5px;border-radius:3px;background:color-mix(in srgb,var(--onband) 15%,transparent)}
 .prog i.done{background:var(--crema)}.prog i.now{background:var(--acc)}
 .ringbox{position:relative;width:min(70vw,280px);aspect-ratio:1;margin:8px auto 4px}
 .ringbox svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ringbox circle{fill:none;stroke-width:12}
-.ringbox .bg{stroke:rgba(255,255,255,.12)}
+.ringbox .bg{stroke:color-mix(in srgb,var(--onband) 12%,transparent)}
 .ringbox .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .15s linear}
 .digits{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.digits .num{font-size:clamp(52px,18vw,76px);font-weight:700;color:#fff;line-height:1;font-variant-numeric:tabular-nums}
+.digits .num{font-size:clamp(52px,18vw,76px);font-weight:700;color:var(--onband);line-height:1;font-variant-numeric:tabular-nums}
 .digits span{font-size:14px;opacity:.75;margin-top:6px}
-.bt-title{font-size:30px;line-height:1.1;margin:8px 0 6px;color:#fff;text-align:center}
+.bt-title{font-size:30px;line-height:1.1;margin:8px 0 6px;color:var(--onband);text-align:center}
 .bt-text{margin:0 auto;font-size:17px;max-width:30em;text-align:center;opacity:.92}
-.pour{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:14px auto 0;padding:10px 18px;border-radius:14px;background:rgba(255,255,255,.08)}
-.pour b{font:700 26px system-ui,Roboto,sans-serif;color:#fff}
+.pour{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:14px auto 0;padding:10px 18px;border-radius:14px;background:color-mix(in srgb,var(--onband) 8%,transparent)}
+.pour b{font:700 26px system-ui,Roboto,sans-serif;color:var(--onband)}
 .pour span{opacity:.8;font-size:15px}
 .nextup{text-align:center;font-size:14px;opacity:.7;margin:14px 0 0}
 .ctrl{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:20px}
-.ctrl .side{flex:1;min-height:52px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-weight:600}
+.ctrl .side{flex:1;min-height:52px;border-radius:14px;background:color-mix(in srgb,var(--onband) 10%,transparent);color:var(--onband);font-weight:600}
 .ctrl .side:disabled{opacity:.35}
-.ctrl .main{flex:1.6;min-height:64px;border-radius:18px;background:var(--acc);color:#fff;font:700 20px system-ui,Roboto,sans-serif}
-.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:rgba(255,255,255,.1);padding:10px;border-radius:14px;margin-top:10px}
-.confirm span{flex:1 1 100%;color:#fff;font-weight:600}
-.confirm button{flex:1;min-height:44px;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-weight:600}
-.confirm button.end{background:var(--acc)}
-.fin .q{color:#fff;text-align:center;margin-top:26px}
+.ctrl .main{flex:1.6;min-height:64px;border-radius:18px;background:var(--acc);color:var(--onacc);font:700 20px system-ui,Roboto,sans-serif}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:color-mix(in srgb,var(--onband) 10%,transparent);padding:10px;border-radius:14px;margin-top:10px}
+.confirm span{flex:1 1 100%;color:var(--onband);font-weight:600}
+.confirm button{flex:1;min-height:44px;border-radius:10px;background:color-mix(in srgb,var(--onband) 12%,transparent);color:var(--onband);font-weight:600}
+.confirm button.end{background:var(--acc);color:var(--onacc)}
+.fin .q{color:var(--onband);text-align:center;margin-top:26px}
 .fin .qhelp{text-align:center;color:var(--crema);opacity:.8}
-.fin .opt{background:rgba(255,255,255,.07);border-color:transparent;color:var(--crema)}
-.fin .opt b{color:#fff}.fin .opt span{color:var(--crema);opacity:.8}
+.fin .opt{background:color-mix(in srgb,var(--onband) 7%,transparent);border-color:transparent;color:var(--crema)}
+.fin .opt b{color:var(--onband)}.fin .opt span{color:var(--crema);opacity:.8}
 .rate{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.rate button{font-size:44px;width:56px;height:56px;color:rgba(255,255,255,.25);line-height:1}
+.rate button{font-size:44px;width:56px;height:56px;color:color-mix(in srgb,var(--onband) 25%,transparent);line-height:1}
 .rate button.on{color:var(--acc)}
-.fix{background:rgba(255,255,255,.08);border-radius:16px;padding:14px 16px;margin-top:12px}
-.fix h3{margin:0 0 4px;color:#fff;font-size:20px}
+.fix{background:color-mix(in srgb,var(--onband) 8%,transparent);border-radius:16px;padding:14px 16px;margin-top:12px}
+.fix h3{margin:0 0 4px;color:var(--onband);font-size:20px}
 .fix p{margin:6px 0 0;font-size:15px}
 .fix .chg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .fix .chg span{background:var(--crema);color:var(--band);border-radius:10px;padding:6px 10px;font-weight:600;font-size:15px}
-.fin .btns .btn{background:rgba(255,255,255,.12);color:#fff}
-.fin .btns .btn.primary{background:var(--acc)}
+.fin .btns .btn{background:color-mix(in srgb,var(--onband) 12%,transparent);color:var(--onband)}
+.fin .btns .btn.primary{background:var(--acc);color:var(--onacc)}
 #bk summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--acc2)}
 textarea{width:100%;margin-top:8px;padding:10px;font:13px/1.4 ui-monospace,monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.seg{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{flex:1;min-height:44px;border-radius:10px;font-weight:600;font-size:15px;color:var(--mute);padding:4px 6px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.lh{font-size:16px;margin:20px 0 8px}
+.themes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.theme{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px 10px;border-radius:14px;background:var(--card);border:2px solid var(--line)}
+.theme[aria-pressed=true]{border-color:var(--acc)}
+.sw{display:flex;align-items:flex-end;justify-content:flex-end;gap:4px;width:100%;height:44px;border-radius:10px;padding:6px}
+.sw i{width:16px;height:16px;border-radius:50%;border:1.5px solid rgba(0,0,0,.18)}
+.theme b{font-size:14px;font-weight:600}
+.crow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.crow:first-child{border-top:0}
+input[type=color]{width:60px;height:44px;border:1.5px solid var(--line);border-radius:10px;background:none;padding:2px;flex:none}
+:root[data-bar=band] .tabs{background:var(--band);border-top-color:transparent}
+:root[data-bar=band] .tabs button{color:color-mix(in srgb,var(--onband) 65%,transparent)}
+:root[data-bar=band] .tabs button[aria-current=true]{color:var(--onband);box-shadow:inset 0 3px 0 var(--acc)}
+:root[data-corners=square] :is(.card,.btn,.big,.opt,.st,.item,.again,.mini button,.seg,.seg button,.wtop .back,input,select,textarea,.startbar button,.ctrl .side,.ctrl .main,.fix,.pour,.confirm,.confirm button,.summary div,.empty,.tag,.theme,.sw){border-radius:4px}
+:root[data-corners=pill] :is(.btn,.big,.wtop .back,.startbar button,.ctrl .side,.ctrl .main,.confirm button,.tag,.seg,.seg button){border-radius:999px}
+:root[data-corners=pill] :is(.card,.opt,.st,.item,.again,.mini button,.fix,.pour,.theme){border-radius:26px}
+:root[data-text=large] body{zoom:1.12}
 </style>
 </head>
 <body>
@@ -182,12 +202,15 @@ textarea{width:100%;margin-top:8px;padding:10px;font:13px/1.4 ui-monospace,monos
   </details>
 </section>
 
+<section class="wrap" id="v-look" hidden></section>
+
 <div class="startbar" id="startbar" hidden><button class="primary" id="start">Start brewing</button></div>
 
 <nav class="tabs" id="tabs">
   <button data-tab="brew" aria-current="true"><svg viewBox="0 0 24 24"><path d="M5 9h12v4a6 6 0 0 1-6 6h0a6 6 0 0 1-6-6z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M9 3c0 2 2 2 2 4M13 3c0 2 2 2 2 4"/></svg>Brew</button>
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved</button>
   <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Log</button>
+  <button data-tab="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.7 1.6-1.5 0-1.2-1.1-1.6-1.1-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Look</button>
 </nav>
 
 <div class="brew" id="brew" hidden><div class="wrap" id="brewIn"></div></div>
@@ -626,7 +649,8 @@ function renderLists() {
 function setView(v) {
   S.view = v; lsSet('pc.setup', S);
   $('v-brew').hidden = v !== 'brew';
-  ['saved', 'log'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  ['saved', 'log', 'look'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  if (v === 'look') renderLook();
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === v));
   renderBrew();
   $('startbar').hidden = !(v === 'brew' && S.screen === 'recipe');
@@ -842,6 +866,78 @@ $('bk').addEventListener('click', e => {
   }
 });
 
+/* ---------- look ---------- */
+const THEMES = {
+  espresso:{name:'Espresso', band:'#3a2318', acc:'#e0542c', bg:'#fbf8f4', card:'#ffffff'},
+  latte:   {name:'Latte',    band:'#8a5a3c', acc:'#c8553d', bg:'#f7efe6', card:'#fffaf4'},
+  matcha:  {name:'Matcha',   band:'#2f4a32', acc:'#7fb045', bg:'#f3f5ec', card:'#ffffff'},
+  berry:   {name:'Berry',    band:'#4a1d3f', acc:'#e0457b', bg:'#fbf3f6', card:'#ffffff'},
+  ocean:   {name:'Ocean',    band:'#0f3b4c', acc:'#ff7a59', bg:'#eef6f7', card:'#ffffff'},
+  night:   {name:'Night',    band:'#0d1117', acc:'#38bdf8', bg:'#0b0f17', card:'#161c27'}
+};
+const LOOK0 = {theme:'espresso', custom:null, corners:'round', text:'normal', bar:'light'};
+let LOOK = Object.assign({}, LOOK0, lsGet('pc.look', {}));
+const isHex = h => /^#[0-9a-f]{6}$/i.test(String(h));
+const hex2rgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const rgb2hex = a => '#' + a.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => { const A = hex2rgb(a), Bc = hex2rgb(b); return rgb2hex(A.map((v, i) => v + (Bc[i] - v) * t)); };
+const lum = h => { const [r, g, b] = hex2rgb(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; };
+const light = h => lum(h) > .4;
+const onColor = h => light(h) ? '#1c1410' : '#ffffff';
+function lookColors() {
+  const base = THEMES[LOOK.theme] || THEMES.espresso, c = Object.assign({}, base);
+  if (LOOK.custom) for (const k of ['band', 'acc', 'bg', 'card']) if (isHex(LOOK.custom[k])) c[k] = LOOK.custom[k].toLowerCase();
+  return c;
+}
+function applyLook() {
+  const root = document.documentElement, st = root.style, c = lookColors();
+  ['--band','--band2','--crema','--onband','--acc','--acc2','--onacc','--bg','--ink','--mute','--card','--line','--soft'].forEach(v => st.removeProperty(v));
+  st.colorScheme = '';
+  if (!(LOOK.theme === 'espresso' && !LOOK.custom)) {
+    const ob = onColor(c.band), lightBg = light(c.bg), ink = lightBg ? '#24150e' : '#f4ece4';
+    let card = c.card; if (light(card) !== lightBg) card = lightBg ? mix(c.bg, '#ffffff', .7) : mix(c.bg, '#ffffff', .07);
+    st.setProperty('--band', c.band); st.setProperty('--band2', mix(c.band, '#000000', .3));
+    st.setProperty('--onband', ob); st.setProperty('--crema', mix(c.band, ob, .82));
+    st.setProperty('--acc', c.acc); st.setProperty('--onacc', onColor(c.acc));
+    st.setProperty('--acc2', lightBg ? mix(c.acc, '#000000', .22) : mix(c.acc, '#ffffff', .2));
+    st.setProperty('--bg', c.bg); st.setProperty('--card', card); st.setProperty('--ink', ink);
+    st.setProperty('--mute', mix(ink, c.bg, .4)); st.setProperty('--line', mix(ink, c.bg, .85)); st.setProperty('--soft', mix(ink, c.bg, .92));
+    st.colorScheme = lightBg ? 'light' : 'dark';
+  }
+  root.dataset.corners = LOOK.corners; root.dataset.text = LOOK.text; root.dataset.bar = LOOK.bar;
+  const tc = document.querySelector('meta[name=theme-color]'); if (tc) tc.content = c.band;
+}
+function saveLook() { lsSet('pc.look', LOOK); }
+function renderLook() {
+  const c = lookColors();
+  const lseg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-lk="${k}" data-v="${v}" aria-pressed="${LOOK[k] === v}">${l}</button>`).join('')}</div>`;
+  $('v-look').innerHTML = `<h2>Look and feel</h2><p class="note">Changes show right away and stay saved on this phone.</p>
+    <h3 class="lh">Themes</h3>
+    <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="theme" data-theme-pick="${k}" aria-pressed="${LOOK.theme === k && !LOOK.custom}"><span class="sw" style="background:${t.band}"><i style="background:${t.acc}"></i><i style="background:${t.bg}"></i></span><b>${t.name}</b></button>`).join('')}</div>
+    <h3 class="lh">Your own colors</h3>
+    <div class="card" style="margin-top:0">${[['band', 'Header and menus'], ['acc', 'Buttons and highlights'], ['bg', 'Background'], ['card', 'Cards']].map(([k, l]) => `<label class="crow"><span>${l}</span><input type="color" data-col="${k}" value="${c[k]}" aria-label="${l}"></label>`).join('')}
+      <p class="note">Text color adjusts by itself so it stays easy to read.</p></div>
+    <h3 class="lh">Bottom menu</h3>${lseg('bar', [['light', 'Light'], ['band', 'Same as header']])}
+    <h3 class="lh">Corners</h3>${lseg('corners', [['round', 'Rounded'], ['square', 'Square'], ['pill', 'Extra round']])}
+    <h3 class="lh">Text size</h3>${lseg('text', [['normal', 'Normal'], ['large', 'Large']])}
+    <div class="btns" style="margin-top:20px"><button class="btn ghost" data-look-reset="1">Back to the original look</button></div>`;
+}
+$('v-look').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.themePick && THEMES[b.dataset.themePick]) { LOOK.theme = b.dataset.themePick; LOOK.custom = null; }
+  else if (b.dataset.lk) LOOK[b.dataset.lk] = b.dataset.v;
+  else if (b.dataset.lookReset) LOOK = Object.assign({}, LOOK0);
+  else return;
+  saveLook(); applyLook(); renderLook();
+});
+$('v-look').addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.col; if (!k || !isHex(e.target.value)) return;
+  const cur = lookColors(); LOOK.custom = {band:cur.band, acc:cur.acc, bg:cur.bg, card:cur.card, [k]: e.target.value};
+  saveLook(); applyLook();
+});
+$('v-look').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.col) renderLook(); });
+applyLook();
+
 /* ---------- boot ---------- */
 function boot(d) {
   const saved = d && d.S ? d.S : lsGet('pc.setup', null);
@@ -856,6 +952,7 @@ function boot(d) {
   if (!PROCS.some(x => x[0] === S.process)) S.process = 'washed';
   if (!FLAVS.some(x => x[0] === S.flavour)) S.flavour = 'balanced';
   if (!['home', 'wizard', 'recipe'].includes(S.screen)) S.screen = 'home';
+  if (!['brew', 'saved', 'log', 'look'].includes(S.view)) S.view = 'brew';
   if (S.last && !M[S.last.method]) S.last = null;
   const h = new Date().getHours();
   $('today').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + new Date().toLocaleDateString([], {weekday:'long', day:'numeric', month:'long'});
