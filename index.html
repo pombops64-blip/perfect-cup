@@ -89,7 +89,7 @@ select{width:100%;min-height:48px;margin-top:6px;padding:10px 12px;font:16px sys
 .startbar{position:fixed;left:0;right:0;bottom:64px;padding:10px 16px;background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
 .startbar button{display:block;width:100%;max-width:608px;margin:0 auto;min-height:56px;border-radius:16px;font:700 19px system-ui,Roboto,sans-serif;box-shadow:0 6px 18px rgba(224,84,44,.35)}
 .tabs{position:fixed;left:0;right:0;bottom:0;height:64px;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:6}
-.tabs button{flex:1;font-weight:600;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tabs button{flex:1;min-width:0;font-weight:600;font-size:13px;white-space:nowrap;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current=true]{color:var(--acc2)}
 .list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
@@ -273,6 +273,8 @@ details.card .rxpick{margin-top:8px}
 
 <section class="wrap" id="v-look" hidden></section>
 
+<section class="wrap" id="v-settings" hidden></section>
+
 <div class="startbar" id="startbar" hidden><button class="primary" id="start">Empezar a preparar</button></div>
 
 <nav class="tabs" id="tabs">
@@ -280,6 +282,7 @@ details.card .rxpick{margin-top:8px}
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Guardado</button>
   <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Registro</button>
   <button data-tab="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.7 1.6-1.5 0-1.2-1.1-1.6-1.1-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Apariencia</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
 </nav>
 
 <div class="brew" id="brew" hidden><div class="wrap" id="brewIn"></div></div>
@@ -324,6 +327,8 @@ details.card .rxpick{margin-top:8px}
 
 <section class="wrap" id="v-look" hidden></section>
 
+<section class="wrap" id="v-settings" hidden></section>
+
 <div class="startbar" id="startbar" hidden><button class="primary" id="start">Start brewing</button></div>
 
 <nav class="tabs" id="tabs">
@@ -331,6 +336,7 @@ details.card .rxpick{margin-top:8px}
   <button data-tab="saved"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Saved</button>
   <button data-tab="log"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>Log</button>
   <button data-tab="look"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.7 1.6-1.5 0-1.2-1.1-1.6-1.1-2.7 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.3-9-7.3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>Look</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
 </nav>
 
 <div class="brew" id="brew" hidden><div class="wrap" id="brewIn"></div></div>
@@ -1189,8 +1195,9 @@ async function exportLog(how) {
 function setView(v) {
   S.view = v; lsSet('pc.setup', S);
   $('v-brew').hidden = v !== 'brew';
-  ['saved', 'log', 'look'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  ['saved', 'log', 'look', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
   if (v === 'look') renderLook();
+  if (v === 'settings') renderSettings();
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === v));
   renderBrew();
   $('startbar').hidden = !(v === 'brew' && S.screen === 'recipe');
@@ -1458,8 +1465,7 @@ function saveLook() { lsSet('pc.look', LOOK); }
 function renderLook() {
   const c = lookColors();
   const lseg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-lk="${k}" data-v="${v}" aria-pressed="${LOOK[k] === v}">${l}</button>`).join('')}</div>`;
-  $('v-look').innerHTML = `<div class="wtop"><button class="back" data-w="goback">‹ Atrás</button></div><h2>Apariencia y ajustes</h2><p class="note">Los cambios se ven de inmediato y quedan guardados en este teléfono.</p>
-    <h3 class="lh">Idioma · Language</h3><div class="seg"><button data-lang="es" lang="es" aria-pressed="${window.PC_LANG !== 'en'}">Español</button><button data-lang="en" lang="en" aria-pressed="${window.PC_LANG === 'en'}">English</button></div>
+  $('v-look').innerHTML = `<div class="wtop"><button class="back" data-w="goback">‹ Atrás</button></div><h2>Apariencia</h2><p class="note">Los cambios se ven de inmediato y quedan guardados en este teléfono.</p>
     <h3 class="lh">Temas</h3>
     <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="theme" data-theme-pick="${k}" aria-pressed="${LOOK.theme === k && !LOOK.custom}"><span class="sw" style="background:${t.band}"><i style="background:${t.acc}"></i><i style="background:${t.bg}"></i></span><b>${t.name}</b></button>`).join('')}</div>
     <h3 class="lh">Tus propios colores</h3>
@@ -1478,7 +1484,6 @@ function renderLook() {
 }
 $('v-look').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.lang) { if (b.dataset.lang !== window.PC_LANG) window.pcSetLang(b.dataset.lang); return; }
   if (b.dataset.ntf) { toggleNotify(b.dataset.ntf === '1'); return; }
   if (b.dataset.zero) { S.zero = Object.assign({}, S.zero, {[S.model]: clamp(zeroOf(S.model) + +b.dataset.zero, -30, 30)}); saveSetup(); renderLook(); renderBrew(); return; }
   if (b.dataset.themePick && THEMES[b.dataset.themePick]) { LOOK.theme = b.dataset.themePick; LOOK.custom = null; }
@@ -1495,6 +1500,15 @@ $('v-look').addEventListener('input', e => {
 });
 $('v-look').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.col) renderLook(); });
 applyLook();
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  const L = window.PC_LANG || (document.documentElement.lang === 'en' ? 'en' : 'es');
+  $('v-settings').innerHTML = `<div class="wtop"><button class="back" data-w="goback">‹ Atrás</button></div><h2>Ajustes</h2>
+    <h3 class="lh">Idioma</h3><div class="seg"><button data-lang="en" aria-pressed="${L === 'en'}">Inglés</button><button data-lang="es" aria-pressed="${L === 'es'}">Español</button></div>
+    <p class="note">Tu registro, favoritas, cafés y ajustes se mantienen al cambiar de idioma.</p>`;
+}
+$('v-settings').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === window.PC_LANG || !window.pcSetLang) return; window.pcSetLang(b.dataset.lang); });
 
 /* ---------- back, from anywhere ---------- */
 function goBack() {
@@ -1545,7 +1559,7 @@ function boot(d) {
   if (!PROCS.some(x => x[0] === S.process)) S.process = 'washed';
   if (!FLAVS.some(x => x[0] === S.flavour)) S.flavour = 'balanced';
   if (!['home', 'wizard', 'recipe'].includes(S.screen)) S.screen = 'home';
-  if (!['brew', 'saved', 'log', 'look'].includes(S.view)) S.view = 'brew';
+  if (!['brew', 'saved', 'log', 'look', 'settings'].includes(S.view)) S.view = 'brew';
   setTimeout(ensureGuard, 0);
   if (S.last && !M[S.last.method]) S.last = null;
   if (S.size >= mOf(S).sizes.length) S.size = 0;
@@ -2425,8 +2439,9 @@ async function exportLog(how) {
 function setView(v) {
   S.view = v; lsSet('pc.setup', S);
   $('v-brew').hidden = v !== 'brew';
-  ['saved', 'log', 'look'].forEach(k => { $('v-' + k).hidden = k !== v; });
+  ['saved', 'log', 'look', 'settings'].forEach(k => { $('v-' + k).hidden = k !== v; });
   if (v === 'look') renderLook();
+  if (v === 'settings') renderSettings();
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-current', b.dataset.tab === v));
   renderBrew();
   $('startbar').hidden = !(v === 'brew' && S.screen === 'recipe');
@@ -2692,8 +2707,7 @@ function saveLook() { lsSet('pc.look', LOOK); }
 function renderLook() {
   const c = lookColors();
   const lseg = (k, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-lk="${k}" data-v="${v}" aria-pressed="${LOOK[k] === v}">${l}</button>`).join('')}</div>`;
-  $('v-look').innerHTML = `<div class="wtop"><button class="back" data-w="goback">‹ Back</button></div><h2>Look and settings</h2><p class="note">Changes show right away and stay saved on this phone.</p>
-    <h3 class="lh">Idioma · Language</h3><div class="seg"><button data-lang="es" lang="es" aria-pressed="${window.PC_LANG !== 'en'}">Español</button><button data-lang="en" lang="en" aria-pressed="${window.PC_LANG === 'en'}">English</button></div>
+  $('v-look').innerHTML = `<div class="wtop"><button class="back" data-w="goback">‹ Back</button></div><h2>Look</h2><p class="note">Changes show right away and stay saved on this phone.</p>
     <h3 class="lh">Themes</h3>
     <div class="themes">${Object.entries(THEMES).map(([k, t]) => `<button class="theme" data-theme-pick="${k}" aria-pressed="${LOOK.theme === k && !LOOK.custom}"><span class="sw" style="background:${t.band}"><i style="background:${t.acc}"></i><i style="background:${t.bg}"></i></span><b>${t.name}</b></button>`).join('')}</div>
     <h3 class="lh">Your own colors</h3>
@@ -2712,7 +2726,6 @@ function renderLook() {
 }
 $('v-look').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  if (b.dataset.lang) { if (b.dataset.lang !== window.PC_LANG) window.pcSetLang(b.dataset.lang); return; }
   if (b.dataset.ntf) { toggleNotify(b.dataset.ntf === '1'); return; }
   if (b.dataset.zero) { S.zero = Object.assign({}, S.zero, {[S.model]: clamp(zeroOf(S.model) + +b.dataset.zero, -30, 30)}); saveSetup(); renderLook(); renderBrew(); return; }
   if (b.dataset.themePick && THEMES[b.dataset.themePick]) { LOOK.theme = b.dataset.themePick; LOOK.custom = null; }
@@ -2729,6 +2742,15 @@ $('v-look').addEventListener('input', e => {
 });
 $('v-look').addEventListener('change', e => { if (e.target.dataset && e.target.dataset.col) renderLook(); });
 applyLook();
+
+/* ---------- settings ---------- */
+function renderSettings() {
+  const L = window.PC_LANG || (document.documentElement.lang === 'en' ? 'en' : 'es');
+  $('v-settings').innerHTML = `<div class="wtop"><button class="back" data-w="goback">‹ Back</button></div><h2>Settings</h2>
+    <h3 class="lh">Language</h3><div class="seg"><button data-lang="en" aria-pressed="${L === 'en'}">English</button><button data-lang="es" aria-pressed="${L === 'es'}">Spanish</button></div>
+    <p class="note">Your log, favourites, beans and settings stay the same when you switch.</p>`;
+}
+$('v-settings').addEventListener('click', e => { const b = e.target.closest('button[data-lang]'); if (!b || b.dataset.lang === window.PC_LANG || !window.pcSetLang) return; window.pcSetLang(b.dataset.lang); });
 
 /* ---------- back, from anywhere ---------- */
 function goBack() {
@@ -2779,7 +2801,7 @@ function boot(d) {
   if (!PROCS.some(x => x[0] === S.process)) S.process = 'washed';
   if (!FLAVS.some(x => x[0] === S.flavour)) S.flavour = 'balanced';
   if (!['home', 'wizard', 'recipe'].includes(S.screen)) S.screen = 'home';
-  if (!['brew', 'saved', 'log', 'look'].includes(S.view)) S.view = 'brew';
+  if (!['brew', 'saved', 'log', 'look', 'settings'].includes(S.view)) S.view = 'brew';
   setTimeout(ensureGuard, 0);
   if (S.last && !M[S.last.method]) S.last = null;
   if (S.size >= mOf(S).sizes.length) S.size = 0;
