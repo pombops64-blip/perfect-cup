@@ -216,7 +216,7 @@ details.card .rxpick{margin-top:8px}
 .best{margin-top:8px;font-size:14px;color:var(--mute)}
 .ringbox.sm{width:min(54vw,210px)}
 .ringbox.sm .digits .num{font-size:clamp(40px,13vw,58px)}
-.digits .big{font:800 clamp(44px,15vw,64px) Outfit,sans-serif;color:var(--onband);line-height:1;letter-spacing:.5px}
+.digits .bigtxt{font:800 clamp(44px,15vw,64px) Outfit,sans-serif;color:var(--onband);line-height:1;letter-spacing:.5px}
 .pour{flex-direction:column;align-items:center;gap:2px;padding:12px 22px}
 .pour b{font-size:46px;line-height:1.05}
 .pour .by{font:600 18px Outfit,sans-serif;color:var(--onband);opacity:1}
@@ -1101,7 +1101,7 @@ function drawBrew() {
     <div class="prog">${B.steps.map((_, i) => `<i class="${i < B.i ? 'done' : i === B.i ? 'now' : ''}"></i>`).join('')}</div>
     ${B.confirm ? '<div class="confirm"><span>End this brew?</span><button data-bt="keep">Keep brewing</button><button class="end" data-bt="end">End</button></div>' : ''}
     <div class="ringbox${st.to || st.list ? ' sm' : ''}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="88"/><circle id="bt-fg" class="fg" cx="100" cy="100" r="88" stroke-dasharray="${C}" stroke-dashoffset="${ringOff}" style="${st.kind === 'prep' ? 'stroke:var(--crema);opacity:.55' : ''}"/></svg>
-      <div class="digits">${st.kind === 'prep' ? (st.big ? `<span class="big">${esc(st.big)}</span><span>${esc(st.bigl)}</span>` : '<span class="num" style="font-size:54px">✓</span><span>no timer, tap Done</span>') : `<span class="num" id="bt-dig">${st.kind === 'timer' ? fmt(Math.ceil(B.left / 1000)) : fmt(B.el / 1000)}</span><span>${sub}</span>`}</div></div>
+      <div class="digits">${st.kind === 'prep' ? (st.big ? `<span class="bigtxt">${esc(st.big)}</span><span>${esc(st.bigl)}</span>` : '<span class="num" style="font-size:54px">✓</span><span>no timer, tap Done</span>') : `<span class="num" id="bt-dig">${st.kind === 'timer' ? fmt(Math.ceil(B.left / 1000)) : fmt(B.el / 1000)}</span><span>${sub}</span>`}</div></div>
     <h2 class="bt-title">${esc(st.title)}</h2>
     ${st.list ? `<ul class="ready">${st.list.map((x, j) => `<li class="${B.ticks[j] ? 'on' : ''}"><button data-bt="tick" data-j="${j}" aria-pressed="${!!B.ticks[j]}"><i>${B.ticks[j] ? '✓' : j + 1}</i><div><b>${esc(x.title)}</b><span>${esc(x.text)}</span></div></button></li>`).join('')}</ul>` : `<p class="bt-text">${esc(st.text)}</p>`}
     ${st.to ? `<div class="pour"><b>${B.r.key === 'espresso' ? 'Stop at' : 'Pour to'} ${st.to} g</b>${st.by ? `<span class="by">by ${fmt(st.by)} on the brew clock</span>` : ''}${prev ? `<span>+${st.to - prev} g this pour</span>` : '<span>on the scale</span>'}</div>` : ''}
