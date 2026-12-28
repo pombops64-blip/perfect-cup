@@ -176,6 +176,13 @@ input[type=color]{width:60px;height:44px;border:1.5px solid var(--line);border-r
 :root[data-corners=pill] :is(.btn,.big,.wtop .back,.startbar button,.ctrl .side,.ctrl .main,.confirm button,.tag,.seg,.seg button){border-radius:999px}
 :root[data-corners=pill] :is(.card,.opt,.st,.item,.again,.mini button,.fix,.pour,.theme){border-radius:26px}
 :root[data-text=large] body{zoom:1.12}
+
+.rxby{font-weight:700;color:var(--acc2);margin:2px 0 0}
+.rxpick{display:grid;gap:8px;margin:0 0 6px}
+.rxpick button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:11px 14px;border-radius:var(--r,14px);border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.rxpick button b{font-size:15px}
+.rxpick button span{font-size:13px;color:var(--mute)}
+.rxpick button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 </style>
 </head>
 <body>
@@ -253,15 +260,75 @@ const svg = k => `<svg class="ico" viewBox="0 0 48 48" aria-hidden="true">${ICON
    techniques; Tetsu Kasuya's 4:6 method; Perfect Daily Grind and Clive Coffee on roast level; Roaster's Pack on natural process;
    Partners Coffee troubleshooting guide. */
 const M = {
-  v60:      {name:'V60',          sub:'Kasuya 4:6 pour over', ratio:15,   sd:0,    temps:[96,93,90], grind:6,   sizes:[[250,'1 cup'],[300,'Big mug'],[500,'2 cups']], pourover:true},
-  chemex:   {name:'Chemex',       sub:'Clean, bright pour over', ratio:16, sd:1,   temps:[96,94,91], grind:7,   sizes:[[500,'2 cups'],[750,'3 cups'],[1000,'4 cups']], pourover:true},
-  aero:     {name:'AeroPress',    sub:'Hoffmann method', ratio:16,        sd:2,    temps:[98,92,87], grind:4.5, sizes:[[200,'1 cup'],[240,'Full press']]},
-  french:   {name:'French press', sub:'Hoffmann method', ratio:16.7,      sd:1.5,  temps:[99,96,92], grind:7.5, sizes:[[350,'1 mug'],[500,'2 cups'],[1000,'Big press']]},
-  moka:     {name:'Moka pot',     sub:'Strong stovetop coffee', ratio:9.5, sd:1,   temps:[90,90,90], grind:2.5, sizes:[[150,'3-cup pot'],[300,'6-cup pot']], noFlavour:true},
-  espresso: {name:'Espresso',     sub:'Dialled by roast', ratio:2,        sd:0.25, temps:[95,93,90], grind:1,   sizes:[[18,'Double basket'],[20,'Big basket']], espresso:true, noFlavour:true},
-  cold:     {name:'Cold brew',    sub:'Smooth concentrate', ratio:8,      sd:2,    temps:[20,20,20], grind:9.5, sizes:[[500,'Small jar'],[1000,'Big jar']], cold:true, noFlavour:true}
+  v60:      {name:'V60',          sub:'Kasuya, Hoffmann, Hedrick or Rao', ratio:15,   sd:0,    temps:[96,93,90], grind:6,   sizes:[[250,'1 cup'],[300,'Big mug'],[500,'2 cups']], pourover:true},
+  chemex:   {name:'Chemex',       sub:'Classic, Stumptown or Rao', ratio:16, sd:1,   temps:[96,94,91], grind:7,   sizes:[[500,'2 cups'],[750,'3 cups'],[1000,'4 cups']], pourover:true},
+  aero:     {name:'AeroPress',    sub:'Hoffmann or Wendelboe', ratio:18,        sd:2,    temps:[98,92,87], grind:4.5, sizes:[[200,'1 cup'],[240,'Full press']]},
+  french:   {name:'French press', sub:'Hoffmann or classic', ratio:16.7,      sd:1.5,  temps:[99,96,92], grind:7.5, sizes:[[350,'1 mug'],[500,'2 cups'],[1000,'Big press']]},
+  moka:     {name:'Moka pot',     sub:'Hoffmann or Bialetti', ratio:9.5, sd:1,   temps:[90,90,90], grind:2.5, sizes:[[150,'3-cup pot'],[300,'6-cup pot']], noFlavour:true},
+  espresso: {name:'Espresso',     sub:'Classic or turbo shot', ratio:2,        sd:0.25, temps:[95,93,90], grind:1,   sizes:[[18,'Double basket'],[20,'Big basket']], espresso:true, noFlavour:true},
+  cold:     {name:'Cold brew',    sub:'Concentrate or Japanese iced', ratio:8,      sd:2,    temps:[20,20,20], grind:9.5, sizes:[[500,'Small jar'],[1000,'Big jar']], cold:true, noFlavour:true}
 };
 const ORDER = ['v60','chemex','aero','french','moka','espresso','cold'];
+/* Expert recipes per method. Sources: James Hoffmann's Ultimate V60, AeroPress, French press, moka pot and Japanese iced
+   coffee videos; Tetsu Kasuya's 4:6 method; Lance Hedrick's V60 (field guide summary); Scott Rao on Hario UK; Tim Wendelboe
+   AeroPress (aeroprecipe); Stumptown Chemex guide; Prima Coffee's Chemex comparison; Bialetti; Cameron, Hendon et al. (Matter, 2020)
+   for the turbo shot. Each recipe sets its own ratio, temperatures by roast, grind intent, pours and timers. */
+const RX = {
+  v60: {
+    kasuya:   {name:'Tetsu Kasuya 4:6', short:'Kasuya 4:6', sub:'World champion 2016. Five pours, coarse grind. You steer sweetness and strength.', ratio:15, sd:0, temps:[96,93,90], g:0.75, target:'3:30',
+               credit:'Tetsu Kasuya\u2019s 4:6 method, which won the 2016 World Brewers Cup: the first 40% of the water sets sweet versus bright, the last 60% sets the strength, all with a coarse grind.'},
+    hoffmann: {name:'James Hoffmann Ultimate V60', short:'Hoffmann', sub:'Bloom, two big pours, a stir and a swirl. Very forgiving.', ratio:16.7, sd:1, temps:[99,96,92], g:0, target:'3:30',
+               credit:'James Hoffmann\u2019s Ultimate V60: a bloom with a swirl, two steady pours, then a light stir and a swirl so the bed drains flat. Hot water and a medium-fine grind.'},
+    hedrick:  {name:'Lance Hedrick V60', short:'Hedrick', sub:'Big swirled bloom, two pours from height. Quick and sweet.', ratio:16, sd:1, temps:[99,95,90], g:0.4, target:'2:30 to 3:00',
+               credit:'Lance Hedrick\u2019s V60: a big bloom of three times the coffee, swirled hard, then two pours from a little height in the centre and a gentle swirl. Medium-coarse grind to avoid bitterness from fines.'},
+    rao:      {name:'Scott Rao V60', short:'Rao', sub:'Spin the bloom, two pours, gentle spins. Rich and high extraction.', ratio:16.5, sd:1, temps:[97,95,92], g:0, target:'4:00 to 4:30',
+               credit:'Scott Rao\u2019s V60: a well in the grounds, a bloom spun hard, a main pour, then a final pour when most of it has drained, each followed by a very gentle spin. He aims for a high extraction.'}
+  },
+  chemex: {
+    classic:  {name:'Classic Chemex', short:'Classic', sub:'Bloom and two even pours. The standard way.', ratio:16, sd:1, temps:[96,94,91], g:0, target:'4:00 to 4:30',
+               credit:'The classic Chemex brew used by most roasters: a bloom and two even pours with a medium-coarse grind.'},
+    stumptown:{name:'Stumptown Chemex', short:'Stumptown', sub:'Big bloom, three pours, about 4 minutes. Clean and sweet.', ratio:16.7, sd:1, temps:[97,95,92], g:0.3, target:'4:00',
+               credit:'Stumptown Coffee\u2019s Chemex guide: a big stirred bloom, a pour to about two thirds at 0:45, the rest at 1:45, done around 4:00. Grind like kosher salt.'},
+    rao:      {name:'Scott Rao Chemex', short:'Rao', sub:'Short bloom, then four small pours with a stir.', ratio:15.6, sd:1, temps:[97,95,92], g:0, target:'3:30 to 4:00',
+               credit:'A Scott Rao style Chemex: a short bloom, then four equal pours, each with a gentle stir, for an even, high extraction.'}
+  },
+  aero: {
+    hoffmann: {name:'James Hoffmann AeroPress', short:'Hoffmann', sub:'One pour, 2 minute steep, swirl, slow press.', ratio:18, sd:2, temps:[98,92,87], g:0, target:'',
+               credit:'James Hoffmann\u2019s Ultimate AeroPress: about 11 g for 200 g of water, a 2 minute steep, a swirl, then a slow press. Simple and very repeatable.'},
+    wendelboe:{name:'Tim Wendelboe AeroPress', short:'Wendelboe', sub:'Finer grind, 1 minute steep, stir 3 times. Bright and clear.', ratio:14.3, sd:1.5, temps:[96,94,90], g:-0.75, target:'',
+               credit:'Tim Wendelboe\u2019s AeroPress: 14 g for 200 g at about 96 \u00b0C, stir three times, steep 60 seconds, stir three more times and press. A finer grind than usual.'}
+  },
+  french: {
+    hoffmann: {name:'James Hoffmann French press', short:'Hoffmann', sub:'Skim the crust and wait. Very clean, no sludge.', ratio:16.7, sd:1.5, temps:[99,96,92], g:0, target:'',
+               credit:'James Hoffmann\u2019s French press: steep 4 minutes, break and skim the crust, wait 5 to 8 minutes, then lower the plunger only to the surface. A much cleaner cup.'},
+    classic:  {name:'Classic 4-minute press', short:'Classic', sub:'Stir, steep 4 minutes, plunge. Full and heavy.', ratio:15, sd:1.5, temps:[96,94,92], g:0, target:'',
+               credit:'The classic French press most roasters teach: pour, stir at 1 minute, steep 4 minutes, plunge and pour it all out. Fuller body, a bit more sediment.'}
+  },
+  moka: {
+    hoffmann: {name:'James Hoffmann moka pot', short:'Hoffmann', sub:'Hot water in the base, low heat, cool it fast.', ratio:9.5, sd:1, temps:[90,90,90], g:0, target:'',
+               credit:'James Hoffmann\u2019s moka pot technique: start with water just off the boil, turn the heat down once it flows, and cool the base under the tap to stop it turning bitter.'},
+    bialetti: {name:'Bialetti, the maker\u2019s way', short:'Bialetti', sub:'Room-temperature water, gentle heat. The traditional way.', ratio:9.5, sd:1, temps:[90,90,90], g:0, target:'',
+               credit:'Bialetti\u2019s own method: room-temperature water to the valve, coffee levelled but not pressed, gentle heat, and off the stove as soon as it gurgles.'}
+  },
+  espresso: {
+    classic:  {name:'Classic espresso', short:'Classic', sub:'1:2 in about 28 seconds, adjusted by roast.', ratio:2, sd:0.25, temps:[95,93,90], g:0, target:'',
+               credit:'The classic modern espresso: about 1:2 in 25 to 30 seconds, with a shorter 1:1.5 for dark roasts and hotter water for light ones.'},
+    turbo:    {name:'Turbo shot', short:'Turbo', sub:'Coarser grind, longer ratio, about 15 seconds. Sweet and clear.', ratio:2.5, sd:0.25, temps:[94,93,91], g:0.75, target:'', shot:[16,15,13],
+               credit:'The turbo shot from Cameron, Hendon and others (Matter, 2020), made popular by Lance Hedrick and James Hoffmann: a coarser grind and a longer 1:2.5 to 1:3 shot in about 15 seconds, ideally at about 6 bar.'}
+  },
+  cold: {
+    classic:  {name:'Classic cold brew concentrate', short:'Concentrate', sub:'Steep 12 to 18 hours in the fridge.', ratio:8, sd:2, temps:[20,20,20], g:0, target:'',
+               credit:'Classic cold brew concentrate: a coarse grind steeped cold for 12 to 18 hours, then diluted 1 to 1.'},
+    iced:     {name:'James Hoffmann Japanese iced', short:'Japanese iced', sub:'Brewed hot onto ice in a V60. Ready in 3 minutes.', ratio:15.4, sd:1, temps:[96,94,91], g:-0.75, target:'2:30 to 3:00',
+               gkey:'v60', grind:5, ice:0.4, mo:{cold:false, pourover:true, sizes:[[300,'1 big glass'],[500,'2 glasses']]},
+               credit:'James Hoffmann\u2019s Japanese iced coffee: brew a V60 with 60% hot water straight onto 40% ice. A little finer and stronger so the melting ice balances it.'}
+  }
+};
+const RXDEF = {v60:'kasuya', chemex:'classic', aero:'hoffmann', french:'hoffmann', moka:'hoffmann', espresso:'classic', cold:'classic'};
+const rxOf = s => { const k = M[s.method] ? s.method : 'v60', L = RX[k]; return s.rx && L[s.rx] ? s.rx : (s.rxs && L[s.rxs[k]]) ? s.rxs[k] : RXDEF[k]; };
+const tkOf = s => { const k = M[s.method] ? s.method : 'v60', x = rxOf(s); return x === RXDEF[k] ? k : k + ':' + x; };
+const mOf = s => { const k = M[s.method] ? s.method : 'v60', X = RX[k][rxOf(s)]; return Object.assign({}, M[k], X.mo || {}); };
+
 const ROASTS = [['light','Light','Tan and dry. Fruity and bright.'],['medium','Medium','Brown, no oil. Sweet and balanced.'],['dark','Dark','Very dark, often oily. Chocolate and roasty.']];
 const PROCS = [['washed','Washed','Clean and crisp. The most common.'],['natural','Natural','Fruity, jammy, winey.'],['honey','Honey','Sweet, between the two.'],['unsure','Not sure','The bag doesn\u2019t say.']];
 const FLAVS = [['sweet','Sweeter and rounder','Less acidity, more caramel.'],['balanced','Balanced','A bit of everything.'],['bright','Brighter and fruitier','More acidity and sparkle.']];
@@ -308,7 +375,7 @@ function grindSetting(key, model, off) {
 }
 
 const ZERO = () => ({dose:0, water:0, temp:0, grind:0});
-const defaults = () => ({method:'v60', roast:'medium', process:'washed', model:'q', size:0, flavour:'balanced', strength:'balanced', beans:'', tune:{}, grinder:{}, view:'brew', screen:'home', q:0, last:null});
+const defaults = () => ({method:'v60', roast:'medium', process:'washed', model:'q', size:0, flavour:'balanced', strength:'balanced', beans:'', tune:{}, rxs:{}, grinder:{}, view:'brew', screen:'home', q:0, last:null});
 let S = defaults();
 const tuneOf = (s, k) => Object.assign(ZERO(), (s.tune || {})[k] || {});
 
@@ -316,27 +383,29 @@ function lsGet(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); retu
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
 function recipe(s = S) {
-  const key = M[s.method] ? s.method : 'v60', m = M[key], ri = Math.max(0, ROASTS.findIndex(x => x[0] === s.roast));
-  const t = tuneOf(s, key), nat = s.process === 'natural' || s.process === 'honey';
-  let ratio = m.espresso ? (s.roast === 'dark' ? 1.5 : 2) : m.ratio;
-  ratio += s.strength === 'mild' ? m.sd : s.strength === 'strong' ? -m.sd : 0;
+  const key = M[s.method] ? s.method : 'v60', rx = rxOf(s), X = RX[key][rx], m = Object.assign({}, M[key], X.mo || {});
+  const ri = Math.max(0, ROASTS.findIndex(x => x[0] === s.roast)), tk = tkOf(s);
+  const t = tuneOf(s, tk), nat = s.process === 'natural' || s.process === 'honey';
+  let ratio = m.espresso ? (rx === 'turbo' ? (s.roast === 'light' ? 3 : 2.5) : s.roast === 'dark' ? 1.5 : 2) : X.ratio;
+  ratio += s.strength === 'mild' ? X.sd : s.strength === 'strong' ? -X.sd : 0;
   const size = m.sizes[Math.min(s.size || 0, m.sizes.length - 1)][0];
   let dose, water;
   if (m.espresso) { dose = size + t.dose; water = Math.round(dose * ratio + t.water); }
   else { water = Math.max(50, size + t.water); dose = Math.max(5, Math.round(water / ratio * 2) / 2 + t.dose); }
-  let temp = m.temps[ri];
+  let temp = X.temps[ri];
   if (!m.cold && key !== 'moka') {
     if (nat && !m.espresso) temp -= 2;
-    if (!m.noFlavour && !m.espresso && key !== 'v60') temp += s.flavour === 'sweet' ? 1 : s.flavour === 'bright' ? -1 : 0;
+    if (!m.noFlavour && !m.espresso && rx !== 'kasuya') temp += s.flavour === 'sweet' ? 1 : s.flavour === 'bright' ? -1 : 0;
     temp = Math.min(100, temp + t.temp);
   }
-  const off = (s.roast === 'light' ? -0.5 : s.roast === 'dark' ? 0.5 : 0) + (nat && !m.espresso ? 0.4 : 0) + t.grind;
-  const grind = clamp(m.grind + off, 1, 10);
+  const off = (s.roast === 'light' ? -0.5 : s.roast === 'dark' ? 0.5 : 0) + (nat && !m.espresso ? 0.4 : 0) + (X.g || 0) + t.grind;
+  const grind = clamp((X.grind || m.grind) + off, 1, 10);
   const bloom = s.roast === 'light' ? 45 : s.roast === 'dark' ? 30 : 40;
-  const shot = s.roast === 'light' ? 29 : s.roast === 'dark' ? 23 : 28;
+  const shot = X.shot ? X.shot[ri] : s.roast === 'light' ? 29 : s.roast === 'dark' ? 23 : 28;
   const steepH = s.roast === 'light' ? 18 : s.roast === 'dark' ? 12 : 15;
-  return {key, m, water, dose, temp, grind, ratio:water / dose, bloom, shot, steepH, nat, t,
-    model:s.model || 'generic', set:grindSetting(key, s.model || 'generic', off), s};
+  const ice = X.ice ? Math.round(water * X.ice) : 0;
+  return {key, rx, X, tk, m, water, dose, temp, grind, ratio:water / dose, bloom, shot, steepH, nat, t, ice,
+    model:s.model || 'generic', set:grindSetting(X.gkey || key, s.model || 'generic', off), s};
 }
 
 function tempTip(t, key) {
@@ -352,17 +421,18 @@ function tempTip(t, key) {
 
 function why(r) {
   const s = r.s, out = [], key = r.key;
-  if (key === 'v60') out.push(`Tetsu Kasuya's 4:6 method: the first 40% of the water sets sweet versus bright, the last 60% sets the strength. You picked ${FLAVS.find(x => x[0] === s.flavour)[1].toLowerCase()} and ${STRS.find(x => x[0] === s.strength)[1].toLowerCase()}.`);
-  if (key === 'aero') out.push('James Hoffmann\u2019s AeroPress: one pour, a 2 minute steep, a swirl, then a slow press. Simple and very repeatable.');
-  if (key === 'french') out.push('James Hoffmann\u2019s French press: skim the crust and wait 5 minutes before pouring. It gives a much cleaner cup with no sludge.');
-  if (key === 'espresso') out.push(s.roast === 'dark' ? 'Dark roasts extract easily, so a shorter 1:1.5 shot at ' + fT(90) + ' keeps bitterness down.' : s.roast === 'light' ? 'Light roasts need a longer 1:2 shot and hotter water to taste sweet, not sour.' : 'A 1:2 shot in about 28 seconds is the classic starting point.');
-  if (key === 'cold') out.push(`Cold water extracts slowly, so it needs a long steep. ${s.roast === 'dark' ? 'Dark roasts are ready sooner, about 12 hours.' : s.roast === 'light' ? 'Light roasts need longer, about 18 hours.' : 'Medium roasts are good at about 15 hours.'}`);
+  out.push(r.X.credit);
+  if (r.rx === 'kasuya') out.push(`You picked ${FLAVS.find(x => x[0] === s.flavour)[1].toLowerCase()} and ${STRS.find(x => x[0] === s.strength)[1].toLowerCase()}, so the pours are split to match.`);
+  if (r.rx === 'turbo') out.push('Turbo shots suit light and medium roasts best. If it runs much faster than 15 seconds, grind finer before changing anything else.');
+  if (r.ice) out.push(`Of the ${r.water} g total, ${r.water - r.ice} g is hot water and ${r.ice} g is ice in the jug.`);
+  if (key === 'espresso' && r.rx === 'classic') out.push(s.roast === 'dark' ? 'Dark roasts extract easily, so a shorter 1:1.5 shot at ' + fT(90) + ' keeps bitterness down.' : s.roast === 'light' ? 'Light roasts need a longer 1:2 shot and hotter water to taste sweet, not sour.' : 'A 1:2 shot in about 28 seconds is the classic starting point.');
+  if (r.m.cold) out.push(`Cold water extracts slowly, so it needs a long steep. ${s.roast === 'dark' ? 'Dark roasts are ready sooner, about 12 hours.' : s.roast === 'light' ? 'Light roasts need longer, about 18 hours.' : 'Medium roasts are good at about 15 hours.'}`);
   if (!r.m.cold && key !== 'moka' && key !== 'espresso') {
-    if (s.roast === 'light') out.push(`Light roast: dense beans that are hard to extract, so hotter water (${fT(r.temp)}), a finer grind${r.m.pourover && key !== 'v60' ? ' and a longer 45 second bloom' : ''}.`);
-    if (s.roast === 'dark') out.push(`Dark roast: extracts fast and turns bitter easily, so cooler water (${fT(r.temp)}), a coarser grind${r.m.pourover && key !== 'v60' ? ' and a shorter 30 second bloom' : ''}.`);
+    if (s.roast === 'light') out.push(`Light roast: dense beans that are hard to extract, so hotter water (${fT(r.temp)}), a finer grind${key === 'chemex' && r.rx === 'classic' ? ' and a longer 45 second bloom' : ''}.`);
+    if (s.roast === 'dark') out.push(`Dark roast: extracts fast and turns bitter easily, so cooler water (${fT(r.temp)}), a coarser grind${key === 'chemex' && r.rx === 'classic' ? ' and a shorter 30 second bloom' : ''}.`);
   }
   if (r.nat && !r.m.cold && key !== 'moka' && key !== 'espresso') out.push('Natural and honey coffees are fruity and extract easily, so the water is ' + dT(2) + ' cooler, the grind a touch coarser and the pours gentler.');
-  if (!r.m.noFlavour && key !== 'v60' && key !== 'espresso' && s.flavour !== 'balanced') out.push(s.flavour === 'bright' ? 'Brighter: ' + dT(1) + ' cooler water keeps more of the fruity acidity.' : 'Sweeter: ' + dT(1) + ' hotter water pulls out more caramel sweetness.');
+  if (!r.m.noFlavour && r.rx !== 'kasuya' && key !== 'espresso' && s.flavour !== 'balanced') out.push(s.flavour === 'bright' ? 'Brighter: ' + dT(1) + ' cooler water keeps more of the fruity acidity.' : 'Sweeter: ' + dT(1) + ' hotter water pulls out more caramel sweetness.');
   out.push('Use filtered water. Very hard or very soft water makes even great beans taste flat or sour.');
   return out;
 }
@@ -374,10 +444,78 @@ function steps(r) {
   const P = (title, text) => ({kind:'prep', title, text});
   const Tm = (secs, title, text, to) => ({kind:'timer', secs, title, text, to});
   const Wt = (secs, title, text, to) => ({kind:'watch', secs, title, text, to});
-  const heat = P(`Heat water to ${fT(T)}`, tempTip(T, key) + '.');
+  const heat = P(`Heat water to ${fT(T)}`, tempTip(T, r.m.cold ? 'cold' : key) + '.');
   const gentle = r.nat ? 'Pour gently in small circles.' : 'Pour in steady circles from the center outwards.';
-  switch (key) {
-    case 'v60': {
+  const rinse = P('Rinse the filter', 'Wet the paper with hot water to remove the paper taste and warm the dripper. Pour that water away.');
+  const add = extra => P(`Add ${D} g of coffee`, ground + ' ' + (extra || 'Level the bed and tare the scale to zero.'));
+  switch (key + ':' + r.rx) {
+    case 'v60:hoffmann': { const b = g(D * 2); return [heat, rinse,
+      add('Shake it level and make a small well in the middle with your finger. Tare the scale to zero.'),
+      Tm(45, 'Bloom', `Pour ${b} g, then swirl the V60 until every ground is wet.`, b),
+      Tm(30, 'Pour to 60%', gentle + ' Reach this by about 1:15.', g(W * .6)),
+      Tm(30, 'Pour to the top', 'Keep pouring, a little slower. Reach the total by about 1:45.', W),
+      Tm(15, 'Stir and swirl', 'Stir once clockwise and once anticlockwise with a spoon, then give the V60 a gentle swirl so the bed lies flat.'),
+      Tm(90, 'Drawdown', 'Let it drain. Aim to finish around 3:30.')]; }
+    case 'v60:hedrick': { const b = g(D * 3); return [heat, rinse, add(),
+      Tm(45, 'Bloom', `Pour ${b} g and swirl hard so every ground is wet.`, b),
+      Tm(45, 'Second pour', 'Pour from a little height in the centre. Reach this by about 1:30.', g(W * .59)),
+      Tm(15, 'Third pour', 'Pour from height in the centre to the total.', W),
+      Tm(75, 'Swirl and drawdown', 'Give a gentle swirl to flatten the bed, then let it drain. It should finish around 2:30 to 3:00.')]; }
+    case 'v60:rao': { const b = g(D * 3); return [heat, rinse,
+      add('Make a small hole in the middle with your finger, Rao\u2019s bird\u2019s nest. Tare the scale to zero.'),
+      Tm(40, 'Bloom', `Pour ${b} g, then spin the V60 firmly until there are no dry clumps.`, b),
+      Tm(30, 'Main pour', 'Pour low and steady in circles. Finish with a very gentle spin, under a second.', g(W * .6)),
+      Wt(45, 'Wait for it to drain', 'Wait until about two thirds of the water has drained, roughly 45 seconds. Tap Done when it gets there.'),
+      Tm(30, 'Final pour', 'Pour to the total, then one more very gentle spin.', W),
+      Tm(105, 'Drawdown', 'Let it drain flat. Aim to finish around 4:00 to 4:30.')]; }
+    case 'chemex:stumptown': { const b = g(W * .214); return [heat,
+      P('Rinse the filter', 'Open the filter with the thick side (three layers) facing the spout. Rinse it well with hot water and pour that water out.'), add(),
+      Tm(45, 'Bloom', `Pour ${b} g and stir gently so no dry grounds remain.`, b),
+      Tm(60, 'Second pour', 'Pour with a gentle wiggle, then a spiral. Aim at the dark spots and avoid the light ones.', g(W * .643)),
+      Tm(30, 'Third pour', 'Pour to the total, or until the coffee is near the top.', W),
+      Tm(105, 'Drawdown', 'Let it drain. It should finish around 4:00. Lift the filter out and swirl before serving.')]; }
+    case 'chemex:rao': { const b = g(D * 2), each = (W - b) / 4; const out = [heat,
+      P('Rinse the filter', 'Open the filter with the thick side (three layers) facing the spout. Rinse it well with hot water and pour that water out.'), add(),
+      Tm(30, 'Bloom', `Pour ${b} g and stir gently so every ground is wet.`, b)];
+      for (let i = 1; i <= 4; i++) out.push(Tm(30, `Pour ${i + 1} and stir`, 'Pour in circles, then stir gently once around with a spoon.', i === 4 ? W : g(b + each * i)));
+      out.push(Tm(75, 'Drawdown', 'Let it drain. Aim to finish around 3:30 to 4:00.'));
+      return out; }
+    case 'aero:wendelboe': return [heat,
+      P('Set up the AeroPress', 'Rinse the paper in the cap with hot water, standard position on a sturdy mug.'),
+      add('Tare the scale to zero.'),
+      Tm(15, 'Pour and stir 3 times', 'Pour all the water, stir three times back to front, then put the plunger on to stop the dripping.', W),
+      Tm(60, 'Steep', 'Leave it for 60 seconds.'),
+      Tm(10, 'Stir 3 times again', 'Take the plunger off, stir three times back to front, then put it back on.'),
+      Tm(20, 'Press', 'Press down firmly, using your body weight, until it hisses.')];
+    case 'french:classic': return [heat,
+      add('Put the press on the scale and tare to zero.'),
+      Tm(10, 'Pour all the water', 'Pour it all in, making sure every ground gets wet.', W),
+      Tm(50, 'Steep', 'Leave it for a minute.'),
+      Tm(10, 'Stir', 'Stir to sink the crust, then put the lid on with the plunger pulled up.'),
+      Tm(170, 'Steep', 'Leave it alone until 4 minutes.'),
+      P('Plunge and pour', 'Press slowly and steadily all the way down, then pour it all out right away so it doesn\u2019t keep brewing.')];
+    case 'moka:bialetti': return [
+      P('Fill the base', `Pour room-temperature water into the base up to just below the safety valve, about ${W} ml.`),
+      P(`Fill the basket with ${D} g`, ground + ' Level it with a finger. Don\u2019t press it down.'),
+      P('Assemble', 'Screw the top on firmly. Leave the lid open so you can watch.'),
+      Wt(0, 'Heat on medium', 'Coffee starts to rise after about 5 minutes. Tap the button when it starts to flow.'),
+      Wt(60, 'Let it flow', 'Turn the heat down low. When it starts to gurgle, take it off the stove.'),
+      P('Stir and serve', 'Stir the coffee in the top so it tastes even, then pour.')];
+    case 'espresso:turbo': return [heat,
+      P('Flush and warm up', 'Run a little water through the group head and warm your cup.'),
+      P(`Dose ${D} g`, ground + ' This is coarser than usual on purpose. Spread it evenly, then tamp level and firm.'),
+      Wt(r.shot, 'Pull a fast shot', `Start the shot and the timer together. Stop at ${W} g in the cup, around ${r.shot} seconds. If your machine lets you, use about 6 bar.`, W),
+      P('Taste it', 'Next you\u2019ll tell me how it tasted and I\u2019ll suggest a fix.')];
+    case 'cold:iced': { const hot = W - r.ice, b = Math.min(g(D * 3), hot); return [heat,
+      P('Rinse the filter', 'Wet the paper with hot water in your V60 or other dripper, then pour that water away.'),
+      P(`Put ${r.ice} g of ice in the jug`, 'Weigh the ice into the jug or server, then put the dripper on top.'),
+      add('Level the bed and tare the scale to zero, with the ice on it.'),
+      Tm(45, 'Bloom', `Pour ${b} g of hot water and swirl so every ground is wet.`, b),
+      Tm(60, 'Main pour', gentle + ` Reach ${hot} g of hot water by about 1:45.`, hot),
+      Tm(75, 'Drawdown', 'Let it drain onto the ice. Aim to finish around 2:30 to 3:00.'),
+      P('Swirl and serve', 'Swirl the jug until most of the ice melts, then pour over fresh ice.')]; }
+
+    case 'v60:kasuya': {
       const first = W * .4, a = s.flavour === 'sweet' ? first / 3 : s.flavour === 'bright' ? first * 2 / 3 : first / 2;
       const n = s.strength === 'mild' ? 1 : s.strength === 'strong' ? 3 : 2;
       const pours = [a, first - a]; for (let i = 0; i < n; i++) pours.push(W * .6 / n);
@@ -393,40 +531,40 @@ function steps(r) {
       });
       out.push(Tm(Math.max(20, 210 - pours.length * 45), 'Drawdown', 'Let it drain. Lift the dripper off at about 3:30, even if a little water is left.'));
       return out; }
-    case 'chemex': { const b = g(D * 2); return [heat,
+    case 'chemex:classic': { const b = g(D * 2); return [heat,
       P('Rinse the filter', 'Open the filter with the thick side (three layers) facing the spout. Rinse it well with hot water and pour that water out.'),
       P(`Add ${D} g of coffee`, ground + ' Level the bed and tare the scale to zero.'),
       Tm(r.bloom, 'Bloom', `Pour ${b} g so all the grounds are wet${r.nat ? '' : ', then swirl gently'}. Let it puff up and release gas.`, b),
       Tm(45, 'First pour', gentle + ' Keep the water about halfway up.', g(W * .6)),
       Tm(45, 'Second pour', gentle + ' Stop at the total.', W),
       Tm(Math.max(60, 255 - r.bloom - 90), 'Drawdown', 'Let it drain. It should finish around 4:00 to 4:30. Lift the filter out and swirl before serving.')]; }
-    case 'aero': return [heat,
+    case 'aero:hoffmann': return [heat,
       P('Set up the AeroPress', 'Paper in the cap, standard position on your mug. No need to rinse.'),
       P(`Add ${D} g of coffee`, ground + ' Tare the scale to zero.'),
       Tm(10, 'Pour all the water', 'Pour it all in quickly, wetting all the coffee.', W),
       Tm(110, 'Steep', 'Put the plunger in about 1 cm to stop it dripping, then leave it.'),
       Tm(30, 'Swirl and settle', 'Hold the brewer and plunger together, swirl gently, then let it settle.'),
       Tm(30, 'Press', 'Press gently all the way down. It should take about 30 seconds.')];
-    case 'french': return [heat,
+    case 'french:hoffmann': return [heat,
       P(`Add ${D} g of coffee`, ground + ' Put the press on the scale and tare to zero.'),
       Tm(10, 'Pour all the water', 'Pour it all in, making sure every ground gets wet.', W),
       Tm(230, 'Steep', 'Leave it alone. No lid needed yet.'),
       Tm(30, 'Break the crust and skim', 'Stir the top with a spoon, then scoop off the foam and floating bits with two spoons.'),
       Tm(300, 'Let it settle', 'Wait at least 5 minutes so the fine grounds sink. You can wait up to 8.'),
       P('Plunge to the surface and pour', 'Lower the plunger just to the surface, not to the bottom, then pour slowly.')];
-    case 'moka': return [heat,
+    case 'moka:hoffmann': return [heat,
       P('Fill the base', `Pour hot water into the base up to just below the safety valve, about ${W} ml.`),
       P(`Fill the basket with ${D} g`, ground + ' Level it with a finger. Don\u2019t press it down.'),
       P('Assemble', 'Screw the top on, holding the hot base with a towel. Leave the lid open.'),
       Wt(0, 'Heat on medium', 'Coffee starts to rise after 2 to 4 minutes. Tap the button when it starts to flow.'),
       Wt(45, 'Let it flow', 'Turn the heat down low. When it turns pale and starts to gurgle, take it off.'),
       P('Cool the base', 'Run the bottom under cold water to stop it brewing, then pour.')];
-    case 'espresso': return [heat,
+    case 'espresso:classic': return [heat,
       P('Flush and warm up', 'Run a little water through the group head and warm your cup.'),
       P(`Dose ${D} g`, ground + ' Spread it evenly, then tamp level and firm.'),
       Wt(r.shot, 'Pull the shot', `Start the shot and the timer together. Stop at ${W} g in the cup, around ${r.shot - 3} to ${r.shot + 2} seconds.`, W),
       P('Taste it', 'Next you\u2019ll tell me how it tasted and I\u2019ll suggest a fix.')];
-    case 'cold': { const ready = new Date(Date.now() + r.steepH * 3600e3).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}); return [
+    case 'cold:classic': { const ready = new Date(Date.now() + r.steepH * 3600e3).toLocaleString([], {weekday:'short', hour:'numeric', minute:'2-digit'}); return [
       P(`Add ${D} g of coffee`, ground + ' Use a jar or pitcher.'),
       Tm(30, 'Pour the water', `Pour ${W} ml of cold or room-temperature filtered water.`, W),
       Tm(30, 'Stir', 'Stir until all the grounds are wet and there are no dry clumps.'),
@@ -437,7 +575,7 @@ function steps(r) {
 }
 const brewSecs = st => st.reduce((a, s) => a + (s.secs || 0), 0);
 function timeLabel(r) {
-  if (r.key === 'cold') return r.steepH + ' h';
+  if (r.m.cold) return r.steepH + ' h';
   if (r.key === 'moka') return 'about 5 min';
   return fmt(brewSecs(steps(r)));
 }
@@ -475,11 +613,12 @@ const canStore = (() => { try { localStorage.setItem('pc.test', '1'); localStora
 store.note = canStore ? 'Saved on this phone. Use Back up below to keep a copy.' : 'This phone isn\u2019t letting the app save, so brews won\u2019t be kept after you close it. Use Back up below to keep a copy.';
 
 /* ---------- wizard ---------- */
-const QS = ['method', 'roast', 'process', 'grinder', 'size', 'flavour', 'strength'];
-function activeQs() { const m = M[S.method]; return QS.filter(q => !(q === 'flavour' && m.noFlavour) && !(q === 'process' && (m.cold || S.method === 'moka' || m.espresso))); }
+const QS = ['method', 'recipe', 'roast', 'process', 'grinder', 'size', 'flavour', 'strength'];
+function activeQs() { const m = mOf(S); return QS.filter(q => !(q === 'flavour' && m.noFlavour) && !(q === 'process' && (m.cold || S.method === 'moka' || m.espresso))); }
 function optList(q) {
-  const m = M[S.method];
+  const m = mOf(S);
   if (q === 'method') return {title:'How are you brewing today?', help:'Pick your brewer.', tiles:true, key:'method', items:ORDER.map(k => [k, M[k].name, M[k].sub, k])};
+  if (q === 'recipe') return {title:'Whose recipe?', help:'Each one is a well-known barista\u2019s method, with its own ratio, temperature, grind and pours.', key:'recipe', items:Object.keys(RX[S.method]).map(k => [k, RX[S.method][k].name, RX[S.method][k].sub])};
   if (q === 'roast') return {title:'How dark is the roast?', help:'Check the bag, or look at the beans.', key:'roast', items:ROASTS.map(x => [x[0], x[1], x[2], 'bean'])};
   if (q === 'process') return {title:'How was the coffee processed?', help:'It\u2019s usually on the bag next to the origin.', key:'process', items:PROCS.map(x => [x[0], x[1], x[2]])};
   if (q === 'grinder') return {title:'Which grinder are you using?', help:'I\u2019ll give you the exact setting for it.', key:'model', items:GORDER.map(k => [k, GRINDERS[k].name, k === 'generic' ? 'I\u2019ll describe the grind instead.' : '', 'grinder'])};
@@ -487,7 +626,7 @@ function optList(q) {
   if (q === 'flavour') return {title:'What flavour do you want?', help:'Same beans, different cup.', key:'flavour', items:FLAVS.map(x => [x[0], x[1], x[2]])};
   return {title:'How strong do you like it?', help:'Body and intensity.', key:'strength', items:STRS.map(x => [x[0], x[1], x[2]])};
 }
-function cur(key) { return key === 'size' ? String(Math.min(S.size || 0, M[S.method].sizes.length - 1)) : S[key]; }
+function cur(key) { return key === 'size' ? String(Math.min(S.size || 0, mOf(S).sizes.length - 1)) : key === 'recipe' ? rxOf(S) : S[key]; }
 
 function renderBrew() {
   const main = $('v-brew');
@@ -510,14 +649,14 @@ function renderBrew() {
   const lastR = L ? recipe(Object.assign({}, S, L)) : null;
   main.innerHTML = `<div class="hero"><div class="wrap">
       <button class="big primary" data-w="new">Start a new brew</button>
-      ${lastR ? `<button class="again" data-w="again">${svg(lastR.key)}<div><b>Brew the same again</b><span>${esc(M[lastR.key].name)} · ${esc(ROASTS.find(x => x[0] === L.roast)[1].toLowerCase())} roast · ${r1(lastR.dose)} g${lastR.set && !lastR.set.none ? ' · ' + esc(lastR.set.text) : ''}</span></div><i>›</i></button>` : ''}
+      ${lastR ? `<button class="again" data-w="again">${svg(lastR.key)}<div><b>Brew the same again</b><span>${esc(M[lastR.key].name)} · ${esc(lastR.X.short)} · ${esc(ROASTS.find(x => x[0] === L.roast)[1].toLowerCase())} roast · ${r1(lastR.dose)} g${lastR.set && !lastR.set.none ? ' · ' + esc(lastR.set.text) : ''}</span></div><i>›</i></button>` : ''}
     </div></div>
     <div class="wrap">
       ${store.favs.length ? `<h2>Your favourites</h2><div class="mini">${store.favs.slice(0, 4).map(f => `<button data-brewfav="${esc(f.id)}"><span><b>${esc(f.name)}</b><br><small>${esc(recipeLine(f))}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>` : ''}
       <h2>How it works</h2>
       <div class="card"><ul class="why">
-        <li>I ask up to seven quick questions, one at a time.</li>
-        <li>You get a recipe built from barista methods like Hoffmann's and Kasuya's 4:6, with the exact setting for your grinder.</li>
+        <li>I ask up to eight quick questions, one at a time.</li>
+        <li>Pick whose recipe to follow: Hoffmann, Kasuya, Hedrick, Rao, Wendelboe and more. Each has its own ratio, temperature, grind and pours, with the exact setting for your grinder.</li>
         <li>A big timer walks you through every pour.</li>
         <li>Tell me how it tasted and I'll fix the next cup.</li>
       </ul></div>
@@ -525,29 +664,31 @@ function renderBrew() {
 }
 
 function renderRecipe() {
-  const r = recipe(), m = r.m, gi = grindInfo(r.grind), st = r.set, mine = (S.grinder || {})[S.method] || '';
+  const r = recipe(), m = r.m, L = RX[r.key], gi = grindInfo(r.grind), st = r.set, mine = (S.grinder || {})[S.method] || '';
   const grindBox = st && !st.none
     ? `<div class="st wide grind"><label>Grind on your ${esc(st.G.name)}</label><span class="num">${esc(st.text)}</span><p>${st.total ? esc(st.total) + '. ' : ''}${gi.name}, ${gi.desc.toLowerCase()}. Usual range ${esc(st.range)}${st.est ? ' (my estimate, no published number)' : ''}.</p>${st.noEsp ? `<p style="color:var(--acc2);font-weight:600">${esc(st.G.espWarn || 'This grinder isn\u2019t built for espresso, so shots may run fast.')}</p>` : ''}</div>`
     : `<div class="st wide"><label>Grind</label><span class="num">${gi.name}</span><p>${gi.desc}.${st && st.noEsp ? ' This grinder can\u2019t grind fine enough for espresso.' : ''}</p></div>`;
   const tuned = Object.values(r.t).some(v => v);
   $('v-brew').innerHTML = `<div class="wrap">
     <div class="wtop"><button class="back" data-w="goback">‹ Back</button><button class="back" data-w="edit">Change answers</button><span class="count"><button class="back" data-w="home">Home</button></span></div>
-    <div class="rhead">${svg(r.key)}<div><h2>Your ${esc(m.name)} recipe</h2><p>${esc([ROASTS.find(x => x[0] === S.roast)[1] + ' roast', m.cold || S.method === 'moka' || m.espresso ? '' : PROCS.find(x => x[0] === S.process)[1].toLowerCase(), m.sizes[Math.min(S.size, m.sizes.length - 1)][1]].filter(Boolean).join(' · '))}</p></div></div>
+    <div class="rhead">${svg(r.key)}<div><h2>Your ${esc(m.name)} recipe</h2><p class="rxby">${esc(r.X.name)}</p><p>${esc([ROASTS.find(x => x[0] === S.roast)[1] + ' roast', m.cold || S.method === 'moka' || m.espresso ? '' : PROCS.find(x => x[0] === S.process)[1].toLowerCase(), m.sizes[Math.min(S.size, m.sizes.length - 1)][1]].filter(Boolean).join(' · '))}</p></div></div>
     <div class="stats">
       <div class="st"><label>Coffee</label><span class="num">${r1(r.dose)}<small> g</small></span></div>
-      <div class="st"><label>${m.espresso ? 'Shot in the cup' : S.method === 'moka' ? 'Water in base' : 'Water'}</label><span class="num">${r.water}<small> ${m.espresso ? 'g' : 'ml'}</small></span></div>
-      <button class="st" data-w="unit" style="text-align:start" aria-label="Temperature, tap to switch °C or °F"><label>Temperature</label><span class="num">${m.cold ? 'Cold' : fT(r.temp).replace(/ (°[CF])$/, '<small> $1</small>')}</span><p>${tempTip(r.temp, r.key)}.${m.cold ? '' : ' Tap for ' + (isF() ? '°C' : '°F') + '.'}</p></button>
+      <div class="st"><label>${m.espresso ? 'Shot in the cup' : S.method === 'moka' ? 'Water in base' : r.ice ? 'Hot water + ice' : 'Water'}</label><span class="num">${r.ice ? (r.water - r.ice) + '<small> + ' + r.ice + ' g ice</small>' : r.water + '<small> ' + (m.espresso ? 'g' : 'ml') + '</small>'}</span></div>
+      <button class="st" data-w="unit" style="text-align:start" aria-label="Temperature, tap to switch °C or °F"><label>Temperature</label><span class="num">${m.cold ? 'Cold' : fT(r.temp).replace(/ (°[CF])$/, '<small> $1</small>')}</span><p>${tempTip(r.temp, m.cold ? 'cold' : r.key)}.${m.cold ? '' : ' Tap for ' + (isF() ? '°C' : '°F') + '.'}</p></button>
       <div class="st"><label>Ratio and time</label><span class="num">1:${nice(r.ratio)}</span><p>${m.espresso ? 'Shot about ' + r.shot + ' s' : 'Total ' + timeLabel(r)}</p></div>
       ${grindBox}
     </div>
+    <h2>Recipe</h2>
+    <div class="rxpick" role="group" aria-label="Choose whose recipe">${Object.keys(L).map(k => `<button data-rx="${k}" aria-pressed="${k === r.rx}"><b>${esc(L[k].short)}</b><span>${esc(L[k].sub)}</span></button>`).join('')}</div>
     <h2>Why this recipe</h2>
     <div class="card"><ul class="why">${why(r).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
-    <div class="card"><details class="adj"${tuned ? ' open' : ''}><summary>Fine-tune for ${esc(m.name)}${tuned ? ' (your tweaks are on)' : ''}</summary>
+    <div class="card"><details class="adj"${tuned ? ' open' : ''}><summary>Fine-tune ${esc(m.name)} · ${esc(r.X.short)}${tuned ? ' (your tweaks are on)' : ''}</summary>
       <div class="adjrow"><span>Coffee</span><button class="step" data-adj="dose" data-d="-0.5" aria-label="Less coffee">−</button><b>${r1(r.dose)} g</b><button class="step" data-adj="dose" data-d="0.5" aria-label="More coffee">+</button></div>
       ${m.espresso ? '' : `<div class="adjrow"><span>Water</span><button class="step" data-adj="water" data-d="-10" aria-label="Less water">−</button><b>${r.water} ml</b><button class="step" data-adj="water" data-d="10" aria-label="More water">+</button></div>`}
       ${m.cold || S.method === 'moka' ? '' : `<div class="adjrow"><span>Temperature</span><button class="step" data-adj="temp" data-d="-1" aria-label="Cooler">−</button><b>${fT(r.temp)}</b><button class="step" data-adj="temp" data-d="1" aria-label="Hotter">+</button></div>`}
       <div class="adjrow"><span>Grind</span><button class="step" data-adj="grind" data-d="-0.75" aria-label="Finer">−</button><b>${st && !st.none ? esc(st.text) : gi.name}</b><button class="step" data-adj="grind" data-d="0.75" aria-label="Coarser">+</button></div>
-      <p class="note">These tweaks are remembered for ${esc(m.name)}. Minus on grind is finer.</p>
+      <p class="note">These tweaks are remembered for ${esc(m.name)} with the ${esc(r.X.short)} recipe. Minus on grind is finer.</p>
       ${tuned ? '<div class="btns"><button class="btn ghost" data-w="resettune">Reset my tweaks</button></div>' : ''}
     </details>
       <label class="field" for="beans">Which beans? (optional)</label>
@@ -564,18 +705,21 @@ function favRow() {
     ? `<div style="flex:1 1 100%"><label class="field" for="favName" style="margin-top:6px">Name this recipe</label><input type="text" id="favName" value="${esc(defaultName())}" autocomplete="off"><div class="btns"><button class="btn ghost" data-fav="cancel">Cancel</button><button class="btn primary" data-fav="save">Save</button></div></div>`
     : `<button class="btn ghost" data-fav="open">Save as favourite</button>`;
 }
-const defaultName = () => M[S.method].name + ' · ' + (S.beans ? S.beans : ROASTS.find(x => x[0] === S.roast)[1] + ' roast');
-const answers = () => ({method:S.method, roast:S.roast, process:S.process, model:S.model, size:S.size, flavour:S.flavour, strength:S.strength});
+const defaultName = () => M[S.method].name + ' ' + RX[S.method][rxOf(S)].short + ' · ' + (S.beans ? S.beans : ROASTS.find(x => x[0] === S.roast)[1] + ' roast');
+const answers = () => ({method:S.method, rx:rxOf(S), roast:S.roast, process:S.process, model:S.model, size:S.size, flavour:S.flavour, strength:S.strength});
 
 function pick(key, v) {
   if (key === 'size') S.size = +v;
   else if (key === 'method') { if (S.method !== v) S.size = 0; S.method = v; }
+  else if (key === 'recipe') setRx(v);
   else if (key === 'model') { S.model = v; lsSet('pc.modelset', true); }
   else S[key] = v;
   const qs = activeQs(), i = qs.indexOf(key === 'model' ? 'grinder' : key);
   if (i >= 0 && i < qs.length - 1) S.q = i + 1; else S.screen = 'recipe';
   saveSetup(); render(); window.scrollTo && tryScroll();
 }
+function setRx(v) { if (!RX[S.method][v]) return; const was = mOf(S).sizes.length; S.rxs = Object.assign({}, S.rxs, {[S.method]: v}); if (mOf(S).sizes !== M[S.method].sizes || was !== mOf(S).sizes.length) S.size = Math.min(S.size || 0, mOf(S).sizes.length - 1); }
+function useAnswers(a) { const rx = a.rx; Object.assign(S, a); delete S.rx; if (M[S.method] && rx && RX[S.method][rx]) S.rxs = Object.assign({}, S.rxs, {[S.method]: rx}); }
 function tryScroll() { try { window.scrollTo(0, 0); } catch (e) {} }
 
 document.addEventListener('click', e => {
@@ -583,14 +727,15 @@ document.addEventListener('click', e => {
   const d = b.dataset;
   if (d.pick) pick(d.pick, d.v);
   else if (d.w === 'new') { S.screen = 'wizard'; S.q = 0; saveSetup(); render(); tryScroll(); }
-  else if (d.w === 'again') { Object.assign(S, S.last); S.screen = 'recipe'; saveSetup(); render(); tryScroll(); }
+  else if (d.w === 'again') { useAnswers(S.last); S.screen = 'recipe'; saveSetup(); render(); tryScroll(); }
   else if (d.w === 'goback') goBack();
-  else if (d.w === 'unit') { if (!M[S.method].cold) { LOOK.unit = isF() ? 'C' : 'F'; saveLook(); render(); } }
+  else if (d.rx) { setRx(d.rx); saveSetup(); renderRecipe(); }
+  else if (d.w === 'unit') { if (!mOf(S).cold) { LOOK.unit = isF() ? 'C' : 'F'; saveLook(); render(); } }
   else if (d.w === 'back') { if (S.q === 0) S.screen = 'home'; else S.q--; saveSetup(); render(); }
   else if (d.w === 'edit') { S.screen = 'wizard'; S.q = 0; saveSetup(); render(); tryScroll(); }
   else if (d.w === 'home') { S.screen = 'home'; saveSetup(); render(); tryScroll(); }
-  else if (d.w === 'resettune') { S.tune = Object.assign({}, S.tune, {[S.method]: ZERO()}); saveSetup(); renderRecipe(); }
-  else if (d.adj) { const t = tuneOf(S, S.method); t[d.adj] = r1(t[d.adj] + +d.d); if (d.adj === 'grind') t.grind = clamp(t.grind, -9, 9); S.tune = Object.assign({}, S.tune, {[S.method]: t}); saveSetup(); renderRecipe(); }
+  else if (d.w === 'resettune') { S.tune = Object.assign({}, S.tune, {[tkOf(S)]: ZERO()}); saveSetup(); renderRecipe(); }
+  else if (d.adj) { const k = tkOf(S), t = tuneOf(S, k); t[d.adj] = r1(t[d.adj] + +d.d); if (d.adj === 'grind') t.grind = clamp(t.grind, -9, 9); S.tune = Object.assign({}, S.tune, {[k]: t}); saveSetup(); renderRecipe(); }
   else if (d.fav === 'open') { favOpen = true; $('favrow').innerHTML = favRow(); const f = $('favName'); f && f.focus(); }
   else if (d.fav === 'cancel') { favOpen = false; $('favrow').innerHTML = favRow(); }
   else if (d.fav === 'save') saveFav();
@@ -606,7 +751,7 @@ document.addEventListener('input', e => {
 
 async function saveFav() {
   const name = (($('favName') || {}).value || defaultName()).trim().slice(0, 60);
-  const fav = Object.assign({t:Date.now(), name, beans:S.beans || '', grinder:(S.grinder || {})[S.method] || '', adj:tuneOf(S, S.method)}, answers());
+  const fav = Object.assign({t:Date.now(), name, beans:S.beans || '', grinder:(S.grinder || {})[S.method] || '', adj:tuneOf(S, tkOf(S))}, answers());
   const ok = await addItem('fav', fav);
   if (ok) { favOpen = false; $('favrow').innerHTML = favRow() + '<p class="note" style="flex:1 1 100%">Saved. It\u2019s on your home screen and under Saved.</p>'; }
 }
@@ -614,8 +759,9 @@ function loadFav(id, go) {
   const f = store.favs.find(x => x.id === id); if (!f || !M[f.method]) return;
   S.method = f.method; S.roast = f.roast || 'medium'; S.strength = f.strength || 'balanced'; S.size = +f.size || 0;
   S.process = f.process || 'washed'; S.flavour = f.flavour || 'balanced'; S.beans = f.beans || '';
+  S.rxs = Object.assign({}, S.rxs, {[f.method]: f.rx && RX[f.method][f.rx] ? f.rx : RXDEF[f.method]}); if (S.size >= mOf(S).sizes.length) S.size = 0;
   if (GRINDERS[f.model]) S.model = f.model;
-  if (f.adj) S.tune = Object.assign({}, S.tune, {[f.method]: Object.assign(ZERO(), f.adj)});
+  if (f.adj) S.tune = Object.assign({}, S.tune, {[tkOf(S)]: Object.assign(ZERO(), f.adj)});
   if (f.grinder) S.grinder = Object.assign({}, S.grinder, {[f.method]: f.grinder});
   S.screen = 'recipe'; saveSetup(); setView('brew');
   if (go) openBrew();
@@ -629,9 +775,10 @@ function askDel(b, kind, id) {
 /* ---------- saved & log ---------- */
 function recipeLine(o) {
   const m = M[o.method]; if (!m) return '';
-  const r = o.dose ? o : recipe(Object.assign(defaults(), o, {tune:{[o.method]: Object.assign(ZERO(), o.adj || {})}}));
+  const rxo = Object.assign(defaults(), o), r = o.dose ? o : recipe(Object.assign(rxo, {tune:{[tkOf(rxo)]: Object.assign(ZERO(), o.adj || {})}}));
+  const X = RX[o.method][rxOf(Object.assign(defaults(), o))];
   const set = o.setting || (r.set && !r.set.none ? r.set.text : '');
-  return `${m.name} · ${r1(r.dose)} g · ${r.water} ${m.espresso ? 'g' : 'ml'} · ${m.cold ? 'cold' : fT(r.temp)}${set ? ' · ' + set : ''}`;
+  return `${m.name} · ${X.short} · ${r1(r.dose)} g · ${r.water} ${m.espresso ? 'g' : 'ml'} · ${m.cold && !X.mo ? 'cold' : fT(r.temp)}${set ? ' · ' + set : ''}`;
 }
 function starText(v) {
   v = Math.round((+v || 0) * 2) / 2; if (!v) return '';
@@ -764,7 +911,7 @@ function finish() { B.done = true; B.state = 'done'; letSleep(); beep(1175, 0.3,
 
 const TASTES = [['Sour','Sour or sharp','Tangy, thin, like unripe fruit.'],['Bitter','Bitter or dry','Harsh, burnt, leaves your mouth dry.'],['Weak','Weak or watery','Flat, not much flavour.'],['Strong','Too strong','Heavy, intense, hard to drink.'],['Balanced','Balanced and sweet','I\u2019d drink this again.']];
 const DRAINS = [['Fast','Faster than that','It drained early.'],['Right','About right','Close to the target.'],['Slow','Slower than that','It took longer.']];
-function targetTime(r) { return r.key === 'v60' ? '3:30' : '4:00 to 4:30'; }
+function targetTime(r) { return r.X.target || '4:00 to 4:30'; }
 function finStages() { return B.r.m.pourover ? ['taste', 'drain', 'rate', 'fix'] : ['taste', 'rate', 'fix']; }
 
 function fixFor(r, F) {
@@ -789,7 +936,7 @@ function fixFor(r, F) {
   const any = ch.dose || ch.temp || ch.grind;
   if (!any) why.push('That\u2019s a great cup. Save it as a favourite so you can make it again exactly like this.');
   // describe the change in real units
-  const after = recipe(Object.assign({}, S, {tune:Object.assign({}, S.tune, {[key]: {dose:r.t.dose + ch.dose, water:r.t.water, temp:r.t.temp + ch.temp, grind:r.t.grind + ch.grind}})}));
+  const after = recipe(Object.assign({}, S, r.s, {tune:Object.assign({}, S.tune, {[r.tk]: {dose:r.t.dose + ch.dose, water:r.t.water, temp:r.t.temp + ch.temp, grind:r.t.grind + ch.grind}})}));
   const chips = [];
   if (ch.grind) chips.push(after.set && !after.set.none ? `Grind ${after.set.text} (was ${r.set.text})` : `Grind ${ch.grind < 0 ? 'a little finer' : 'a little coarser'}`);
   if (ch.temp && after.temp !== r.temp) chips.push(`${fT(after.temp)} (was ${fT(r.temp)})`);
@@ -799,7 +946,7 @@ function fixFor(r, F) {
 
 function drawFinish() {
   const F = B.F, stages = finStages(), stage = stages[F.stage], r = B.r;
-  const head = `<div class="bt-top"><button class="x" data-bt="fback" aria-label="Back" style="margin-left:0">‹</button><span>${esc(r.m.name)} · ${r1(r.dose)} g · ${r.water} ${r.m.espresso ? 'g' : 'ml'}${B.total > 1000 ? ' · ' + fmt(B.total / 1000) : ''}</span><button class="x" data-bt="end" aria-label="Close">×</button></div>
+  const head = `<div class="bt-top"><button class="x" data-bt="fback" aria-label="Back" style="margin-left:0">‹</button><span>${esc(r.m.name)} · ${esc(r.X.short)} · ${r1(r.dose)} g · ${r.water} ${r.m.espresso ? 'g' : 'ml'}${B.total > 1000 ? ' · ' + fmt(B.total / 1000) : ''}</span><button class="x" data-bt="end" aria-label="Close">×</button></div>
     <div class="prog">${stages.map((_, i) => `<i class="${i < F.stage ? 'done' : i === F.stage ? 'now' : ''}"></i>`).join('')}</div>`;
   const opts = (k, list) => `<div class="opts">${list.map(([v, l, d]) => `<button class="opt" data-f="${k}" data-v="${v}" aria-pressed="${F[k] === v}"><div><b>${esc(l)}</b><span>${esc(d)}</span></div></button>`).join('')}</div>`;
   let body = '';
@@ -811,9 +958,9 @@ function drawFinish() {
   if (stage === 'fix') {
     const fx = fixFor(r, F);
     body = `<h2 class="q">${fx.any ? 'Here\u2019s my fix' : 'Nailed it'}</h2>
-      <div class="fix"><h3>${fx.any ? 'For your next ' + esc(r.m.name) : 'Keep this recipe'}</h3>${fx.why.map(w => `<p>${esc(w)}</p>`).join('')}
+      <div class="fix"><h3>${fx.any ? 'For your next ' + esc(r.m.name) + ' · ' + esc(r.X.short) : 'Keep this recipe'}</h3>${fx.why.map(w => `<p>${esc(w)}</p>`).join('')}
       ${fx.chips.length ? `<div class="chg">${fx.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}</div>
-      ${fx.any ? `<p class="qhelp" style="text-align:start;margin-top:12px">Your next ${esc(r.m.name)} will start from these changes, and every brew you rate keeps fine-tuning it.</p>` : ''}
+      ${fx.any ? `<p class="qhelp" style="text-align:start;margin-top:12px">Your next ${esc(r.m.name)} with the ${esc(r.X.short)} recipe will start from these changes, and every brew you rate keeps fine-tuning it.</p>` : ''}
       <div class="btns">${fx.any ? '<button class="btn primary" data-bt="logapply">Save and use next time</button><button class="btn" data-bt="log">Save, no changes</button>' : '<button class="btn primary" data-bt="log">Save to log</button>'}</div>
       <div class="btns"><button class="btn" data-bt="end">Close without saving</button></div>`;
   }
@@ -845,15 +992,15 @@ $('brew').addEventListener('click', async e => {
   else if (a === 'apply') {
     const fx = fixFor(B.r, B.F);
     if (fx.any && !B.F.applied) {
-      const t = tuneOf(S, B.r.key); t.dose = r1(t.dose + fx.ch.dose); t.temp = r1(t.temp + fx.ch.temp); t.grind = clamp(r1(t.grind + fx.ch.grind), -9, 9);
-      S.tune = Object.assign({}, S.tune, {[B.r.key]: t}); B.F.applied = true; saveSetup(); renderBrew(); drawBrew();
+      const t = tuneOf(S, B.r.tk); t.dose = r1(t.dose + fx.ch.dose); t.temp = r1(t.temp + fx.ch.temp); t.grind = clamp(r1(t.grind + fx.ch.grind), -9, 9);
+      S.tune = Object.assign({}, S.tune, {[B.r.tk]: t}); B.F.applied = true; saveSetup(); renderBrew(); drawBrew();
     }
   }
   else if (a === 'log' || a === 'logapply') {
     const r = B.r, F = B.F, fx = fixFor(r, F);
     if (a === 'logapply' && fx.any && !F.applied) {
-      const t = tuneOf(S, r.key); t.dose = r1(t.dose + fx.ch.dose); t.temp = r1(t.temp + fx.ch.temp); t.grind = clamp(r1(t.grind + fx.ch.grind), -9, 9);
-      S.tune = Object.assign({}, S.tune, {[r.key]: t}); F.applied = true; saveSetup();
+      const t = tuneOf(S, r.tk); t.dose = r1(t.dose + fx.ch.dose); t.temp = r1(t.temp + fx.ch.temp); t.grind = clamp(r1(t.grind + fx.ch.grind), -9, 9);
+      S.tune = Object.assign({}, S.tune, {[r.tk]: t}); F.applied = true; saveSetup();
     }
     b.disabled = true; b.textContent = 'Saving…';
     const ok = await addItem('log', Object.assign({t:Date.now(), beans:S.beans || '', dose:r1(r.dose), water:r.water, temp:r.temp, grind:r.grind,
@@ -995,6 +1142,10 @@ function boot(d) {
   if (saved && saved.adj && Object.values(saved.adj).some(v => v) && !S.tune[S.method]) S.tune[S.method] = Object.assign(ZERO(), saved.adj);
   delete S.adj;
   S.grinder = Object.assign({}, (saved && saved.grinder) || {});
+  S.rxs = Object.assign({}, (saved && saved.rxs) || {});
+  if (saved && saved.rx && M[S.method] && RX[S.method][saved.rx]) S.rxs[S.method] = saved.rx;
+  delete S.rx;
+  for (const k of Object.keys(S.rxs)) if (!RX[k] || !RX[k][S.rxs[k]]) delete S.rxs[k];
   if (!M[S.method]) S.method = 'v60';
   if (!GRINDERS[S.model]) S.model = 'q';
   if (!PROCS.some(x => x[0] === S.process)) S.process = 'washed';
@@ -1003,6 +1154,7 @@ function boot(d) {
   if (!['brew', 'saved', 'log', 'look'].includes(S.view)) S.view = 'brew';
   setTimeout(ensureGuard, 0);
   if (S.last && !M[S.last.method]) S.last = null;
+  if (S.size >= mOf(S).sizes.length) S.size = 0;
   const h = new Date().getHours();
   $('today').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + new Date().toLocaleDateString([], {weekday:'long', day:'numeric', month:'long'});
   render(); setView(S.view || 'brew');
