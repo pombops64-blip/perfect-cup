@@ -237,8 +237,9 @@ const grindInfo = g => { const i = GR.findIndex(x => g <= x[0]); return {i, name
 
 // Click ranges per method from zero (burrs touching). Sources: 1Zpresso grind chart; Honest Coffee Guide per-grinder charts; Baratza via Clive Coffee.
 const GRINDERS = {
-  q:      {name:'1Zpresso Q2 (also Q, Q Air)', short:'Q2', fmt:'rot', cpr:30, cpn:3, noEsp:true, how:'Internal dial: 30 clicks a turn, about 25 µm each. Written turns.number.click, counted from zero, where the burrs just touch.',
-           r:{espresso:[16,33], moka:[32,58], aero:[29,84], v60:[36,61], chemex:[37,82], french:[61,114], cold:[71,120]}},
+  q:      {name:'1Zpresso Q2 (also Q, Q Air)', short:'Q2', fmt:'rot', cpr:30, cpn:3, noEsp:true, how:'Internal dial: 30 clicks a turn, 10 numbers a turn, 3 clicks per number. Written turns.number.click, counted from zero, where the burrs just touch. Ranges follow 1Zpresso\u2019s own Q2 chart.',
+           r:{espresso:[16,33], moka:[36,60], aero:[36,60], v60:[54,96], chemex:[54,96], french:[78,114], cold:[96,120]},
+           f:{moka:.25, aero:.4, v60:.45, chemex:.6, french:.3, cold:.5}, est:{cold:1}},
   zp6:    {name:'1Zpresso ZP6 Special', short:'ZP6', fmt:'num', cpn:10, noEsp:true, how:'Outer dial: 10 clicks per number, about 22 µm each. Written number.click from zero.',
            r:{moka:[14,46], aero:[20,80], v60:[18,51], chemex:[19,76], french:[50,90], cold:[63,90]}},
   jxpro:  {name:'1Zpresso JX-Pro', short:'JX-Pro', fmt:'rot', cpr:40, cpn:4, how:'Top dial: 40 clicks a turn, about 12.5 µm each. Written turns.number.click from zero.',
@@ -262,7 +263,8 @@ function grindSetting(key, model, off) {
   const G = GRINDERS[model] || GRINDERS.generic, rg = G.r && G.r[key];
   if (!rg) return {G, none:true, noEsp: key === 'espresso' && !!G.noEsp};
   const [lo, hi] = rg, step = Math.max(1, (hi - lo) / 8);
-  const c = Math.round(clamp(lo + GFRAC[key] * (hi - lo) + off / 0.75 * step, Math.max(0, lo - 2 * step), hi + 2 * step));
+  const fr = G.f && G.f[key] != null ? G.f[key] : GFRAC[key];
+  const c = Math.round(clamp(lo + fr * (hi - lo) + off / 0.75 * step, Math.max(0, lo - 2 * step), hi + 2 * step));
   const unit = G.fmt === 'clicks' ? ' clicks' : '';
   return {G, c, lo, hi, text:fmtClicks(G, c) + unit, range:fmtClicks(G, lo) + ' to ' + fmtClicks(G, hi) + unit,
     total: G.fmt === 'rot' || G.fmt === 'num' ? c + ' clicks from zero' : '', est: !!(G.est && G.est[key]), noEsp: key === 'espresso' && !!G.noEsp};
