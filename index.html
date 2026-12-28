@@ -237,9 +237,11 @@ const grindInfo = g => { const i = GR.findIndex(x => g <= x[0]); return {i, name
 
 // Click ranges per method from zero (burrs touching). Sources: 1Zpresso grind chart; Honest Coffee Guide per-grinder charts; Baratza via Clive Coffee.
 const GRINDERS = {
-  q:      {name:'1Zpresso Q2 (also Q, Q Air)', short:'Q2', fmt:'rot', cpr:30, cpn:3, noEsp:true, how:'Internal dial: 30 clicks a turn, 10 numbers a turn, 3 clicks per number. Written turns.number.click, counted from zero, where the burrs just touch. Ranges follow 1Zpresso\u2019s own Q2 chart.',
-           r:{espresso:[16,33], moka:[36,60], aero:[36,60], v60:[54,96], chemex:[54,96], french:[78,114], cold:[96,120]},
-           f:{moka:.25, aero:.4, v60:.45, chemex:.6, french:.3, cold:.5}, est:{cold:1}},
+  q:      {name:'1Zpresso Q2 (also Q, Q Air)', short:'Q2', fmt:'rot', cpr:30, cpn:3, noEsp:true, stepc:3, max:120,
+           espWarn:'Your heptagonal Q2 can grind for espresso, but expect close to 2 minutes of grinding per dose.',
+           how:'Internal dial: 30 clicks a turn, 10 numbers a turn, 3 clicks per number. Written turns.number.click, counted from zero, where the burrs just touch. Starting points come from heptagonal Q2 guides and reviews. Each Finer or Coarser tap moves one number.',
+           r:{espresso:[6,33], moka:[30,39], aero:[39,51], v60:[51,72], chemex:[57,78], french:[69,102], cold:[78,105]},
+           s:{espresso:25, moka:36, aero:42, v60:63, chemex:69, french:81, cold:90}, est:{cold:1}},
   zp6:    {name:'1Zpresso ZP6 Special', short:'ZP6', fmt:'num', cpn:10, noEsp:true, how:'Outer dial: 10 clicks per number, about 22 µm each. Written number.click from zero.',
            r:{moka:[14,46], aero:[20,80], v60:[18,51], chemex:[19,76], french:[50,90], cold:[63,90]}},
   jxpro:  {name:'1Zpresso JX-Pro', short:'JX-Pro', fmt:'rot', cpr:40, cpn:4, how:'Top dial: 40 clicks a turn, about 12.5 µm each. Written turns.number.click from zero.',
@@ -262,9 +264,10 @@ function fmtClicks(G, c) {
 function grindSetting(key, model, off) {
   const G = GRINDERS[model] || GRINDERS.generic, rg = G.r && G.r[key];
   if (!rg) return {G, none:true, noEsp: key === 'espresso' && !!G.noEsp};
-  const [lo, hi] = rg, step = Math.max(1, (hi - lo) / 8);
+  const [lo, hi] = rg, step = G.stepc || Math.max(1, (hi - lo) / 8);
   const fr = G.f && G.f[key] != null ? G.f[key] : GFRAC[key];
-  const c = Math.round(clamp(lo + fr * (hi - lo) + off / 0.75 * step, Math.max(0, lo - 2 * step), hi + 2 * step));
+  const base = G.s && G.s[key] != null ? G.s[key] : lo + fr * (hi - lo);
+  const c = Math.round(clamp(base + off / 0.75 * step, G.max ? 0 : Math.max(0, lo - 2 * step), G.max || hi + 2 * step));
   const unit = G.fmt === 'clicks' ? ' clicks' : '';
   return {G, c, lo, hi, text:fmtClicks(G, c) + unit, range:fmtClicks(G, lo) + ' to ' + fmtClicks(G, hi) + unit,
     total: G.fmt === 'rot' || G.fmt === 'num' ? c + ' clicks from zero' : '', est: !!(G.est && G.est[key]), noEsp: key === 'espresso' && !!G.noEsp};
@@ -490,7 +493,7 @@ function renderBrew() {
 function renderRecipe() {
   const r = recipe(), m = r.m, gi = grindInfo(r.grind), st = r.set, mine = (S.grinder || {})[S.method] || '';
   const grindBox = st && !st.none
-    ? `<div class="st wide grind"><label>Grind on your ${esc(st.G.name)}</label><span class="num">${esc(st.text)}</span><p>${st.total ? esc(st.total) + '. ' : ''}${gi.name}, ${gi.desc.toLowerCase()}. Usual range ${esc(st.range)}${st.est ? ' (my estimate, no published number)' : ''}.</p>${st.noEsp ? '<p style="color:var(--acc2);font-weight:600">This grinder isn\u2019t built for espresso, so shots may run fast.</p>' : ''}</div>`
+    ? `<div class="st wide grind"><label>Grind on your ${esc(st.G.name)}</label><span class="num">${esc(st.text)}</span><p>${st.total ? esc(st.total) + '. ' : ''}${gi.name}, ${gi.desc.toLowerCase()}. Usual range ${esc(st.range)}${st.est ? ' (my estimate, no published number)' : ''}.</p>${st.noEsp ? `<p style="color:var(--acc2);font-weight:600">${esc(st.G.espWarn || 'This grinder isn\u2019t built for espresso, so shots may run fast.')}</p>` : ''}</div>`
     : `<div class="st wide"><label>Grind</label><span class="num">${gi.name}</span><p>${gi.desc}.${st && st.noEsp ? ' This grinder can\u2019t grind fine enough for espresso.' : ''}</p></div>`;
   const tuned = Object.values(r.t).some(v => v);
   $('v-brew').innerHTML = `<div class="wrap">
@@ -767,7 +770,8 @@ function drawFinish() {
     body = `<h2 class="q">${fx.any ? 'Here\u2019s my fix' : 'Nailed it'}</h2>
       <div class="fix"><h3>${fx.any ? 'For your next ' + esc(r.m.name) : 'Keep this recipe'}</h3>${fx.why.map(w => `<p>${esc(w)}</p>`).join('')}
       ${fx.chips.length ? `<div class="chg">${fx.chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>` : ''}</div>
-      <div class="btns">${fx.any ? `<button class="btn primary" data-bt="apply">${F.applied ? 'Saved for next time' : 'Use this next time'}</button>` : ''}<button class="btn${fx.any ? '' : ' primary'}" data-bt="log">Save to log</button></div>
+      ${fx.any ? `<p class="qhelp" style="text-align:start;margin-top:12px">Your next ${esc(r.m.name)} will start from these changes, and every brew you rate keeps fine-tuning it.</p>` : ''}
+      <div class="btns">${fx.any ? '<button class="btn primary" data-bt="logapply">Save and use next time</button><button class="btn" data-bt="log">Save, no changes</button>' : '<button class="btn primary" data-bt="log">Save to log</button>'}</div>
       <div class="btns"><button class="btn" data-bt="end">Close without saving</button></div>`;
   }
   $('brewIn').innerHTML = `<div class="fin">${head}${body}</div>`;
@@ -801,12 +805,16 @@ $('brew').addEventListener('click', async e => {
       S.tune = Object.assign({}, S.tune, {[B.r.key]: t}); B.F.applied = true; saveSetup(); renderBrew(); drawBrew();
     }
   }
-  else if (a === 'log') {
+  else if (a === 'log' || a === 'logapply') {
     const r = B.r, F = B.F, fx = fixFor(r, F);
+    if (a === 'logapply' && fx.any && !F.applied) {
+      const t = tuneOf(S, r.key); t.dose = r1(t.dose + fx.ch.dose); t.temp = r1(t.temp + fx.ch.temp); t.grind = clamp(r1(t.grind + fx.ch.grind), -9, 9);
+      S.tune = Object.assign({}, S.tune, {[r.key]: t}); F.applied = true; saveSetup();
+    }
     b.disabled = true; b.textContent = 'Saving…';
     const ok = await addItem('log', Object.assign({t:Date.now(), beans:S.beans || '', dose:r1(r.dose), water:r.water, temp:r.temp, grind:r.grind,
       setting:r.set && !r.set.none ? r.set.text : '', rating:F.rating, taste:F.taste, drain:F.drain, fix:fx.chips.join(', '), secs:Math.round(B.total / 1000)}, answers()));
-    if (ok) { closeBrew(); setView('log'); } else if (B) { b.disabled = false; b.textContent = 'Save to log'; }
+    if (ok) { closeBrew(); setView('log'); } else if (B) { b.disabled = false; b.textContent = a === 'logapply' ? 'Save and use next time' : 'Save to log'; }
   }
 });
 $('start').addEventListener('click', openBrew);
