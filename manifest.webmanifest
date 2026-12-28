@@ -1,7 +1,8 @@
 {
   "name": "Perfect cup",
+  "lang": "es",
   "short_name": "Perfect cup",
-  "description": "A step-by-step barista for your daily coffee: recipe, grinder setting and timers for every pour.",
+  "description": "Un barista paso a paso para tu café diario: receta, molienda y temporizador para cada vertido.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
