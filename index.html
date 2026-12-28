@@ -994,11 +994,13 @@ function logRows() {
   const head = ['Date', 'Method', 'Recipe', 'Beans', 'Roast', 'Process', 'Coffee g', 'Water', 'Temp °C', 'Grind setting', 'Grinder', 'Brew time s', 'Stars', 'Taste', 'Drain', 'Next time'];
   return [head].concat(L.map(x => { const X = M[x.method] && RX[x.method][x.rx || RXDEF[x.method]]; return [(dt => dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0') + ' ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0'))(new Date(x.t)), M[x.method] ? M[x.method].name : x.method, X ? X.name : '', x.beans || '', x.roast || '', x.process || '', x.dose ?? '', x.water ?? '', x.temp ?? '', x.setting || '', GRINDERS[x.model] ? GRINDERS[x.model].short || GRINDERS[x.model].name : '', x.secs ?? '', x.rating || '', x.taste || '', x.drain || '', x.fix || '']; }));
 }
-function exportLog(how) {
+async function exportLog(how) {
   const rows = logRows(), note = $('expNote');
   if (how === 'csv') {
     const q = v => '"' + String(v).replace(/"/g, '""') + '"';
     const csv = '\ufeffsep=,\r\n' + rows.map(r => r.map(q).join(',')).join('\r\n');
+    const dl = window.claude && window.claude.use ? await window.claude.use('downloads').catch(() => null) : null;
+    if (dl) { try { await dl.save({filename:'perfect-cup-log-' + today() + '.csv', data:csv}); if (note) note.textContent = 'Saved perfect-cup-log-' + today() + '.csv. Open it with Excel or Sheets.'; } catch (e) { if (note) note.textContent = e && e.code === 'declined' ? 'Download cancelled.' : 'The download didn\u2019t work here. Use Copy for Excel instead.'; } return; }
     try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'})); a.download = 'perfect-cup-log-' + today() + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); if (note) note.textContent = 'Downloaded perfect-cup-log-' + today() + '.csv. If nothing appeared, use Copy for Excel.'; }
     catch (e) { if (note) note.textContent = 'This browser blocked the download. Use Copy for Excel instead.'; }
   } else {
